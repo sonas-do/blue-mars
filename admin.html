@@ -1,1921 +1,403 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Синий Марс · Админ</title>
-
-  <!-- Шрифт Nunito из Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- Официальный SDK Telegram Mini App -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Синий Марс — Админка</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-
   <style>
-    /* =====================================================================
-       ДИЗАЙН-ТОКЕНЫ «СИНИЙ МАРС · АДМИН» (чистая васильковая заливка)
-       ===================================================================== */
     :root {
-      --bg-outer: #EBF3FD;
-      --bg-paper: #F9FBFD;
-      --bg-dot: #D3E3F7;
-      --bg-card: #FFFFFF;
-      --border-card: #E4EDF7;
-      --bg-soft: #EEF5FE;
+      --bg: #eef6ff;
+      --card: #ffffff;
+      --accent: #3b82f6;
+      --accent-soft: #dbeafe;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #dbeafe;
+      --danger: #ef4444;
+      --success: #10b981;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; min-height: 100vh; }
 
-      --accent: #2D7BE8;
-      --accent-hover: #2165C7;
-      --accent-light: #E8F1FD;
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(238, 246, 255, 0.9); backdrop-filter: blur(10px);
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 { font-size: 18px; font-weight: 700; color: #1d4ed8; }
+    .refresh-btn {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--accent); cursor: pointer;
+    }
+    .refresh-btn:active { opacity: 0.7; }
 
-      --text-main: #1C314A;
-      --text-muted: #6B7C93;
+    main { padding: 14px 16px; max-width: 600px; margin: 0 auto; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
 
-      --success: #289668;
-      --success-bg: #E7F7F0;
-      --warn: #D97736;
-      --warn-bg: #FFF3E8;
-      --danger: #D95B66;
-      --danger-bg: #FDEEEF;
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .stat-value { font-size: 22px; font-weight: 700; color: #1e3a8a; }
 
-      /* Статусы заказов */
-      --st-new-bg: #E8F1FD;
-      --st-new-tx: #2D7BE8;
-      --st-paid-bg: #E7F7F0;
-      --st-paid-tx: #24825A;
-      --st-print-bg: #FFF3E8;
-      --st-print-tx: #C46827;
-      --st-sent-bg: #EFEBFD;
-      --st-sent-tx: #644CC2;
-
-      --radius-card: 18px;
-      --radius-pill: 999px;
-      --shadow-soft: 0 4px 16px rgba(28, 49, 74, 0.045);
-      --font-main: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      min-height: 100vh;
-      font-family: var(--font-main);
-      color: var(--text-main);
-      background-color: var(--bg-paper);
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-
-    @media (min-width: 460px) {
-      body { background-color: var(--bg-outer); }
-    }
-
-    button, input, select {
-      font-family: var(--font-main);
-      color: inherit;
-    }
-    button { border: none; background: none; cursor: pointer; }
-    input, select { font-size: 16px; }
-
-    /* Мобильный контейнер */
-    .app-shell {
-      position: relative;
-      width: 100%;
-      max-width: 430px;
-      min-height: 100vh;
-      margin: 0 auto;
-      background-color: var(--bg-paper);
-      background-image: radial-gradient(var(--bg-dot) 1.15px, transparent 1.15px);
-      background-size: 18px 18px;
-      box-shadow: 0 12px 44px rgba(28, 49, 74, 0.08);
-      padding-bottom: calc(102px + var(--safe-bottom));
-    }
-
-    @media (max-width: 459px) {
-      .app-shell { box-shadow: none; max-width: 100%; }
-    }
-
-    /* === КОМПАКТНАЯ ШАПКА === */
-    .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 16px 10px;
-      background: rgba(249, 251, 253, 0.94);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-card);
-    }
-    .header-left {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .header-title {
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--text-main);
-      line-height: 1.15;
-    }
-    .sync-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--success);
-      background: var(--success-bg);
-      padding: 2px 9px;
-      border-radius: var(--radius-pill);
-      width: fit-content;
-    }
-    .sync-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: var(--bg-card);
-      border: 1px solid var(--border-card);
-      color: var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: var(--shadow-soft);
-      transition: transform 0.14s ease, background 0.14s ease;
-    }
-    .sync-btn:active { transform: scale(0.92); background: var(--accent-light); }
-    .sync-btn.spinning svg { animation: spin360 0.6s ease-in-out; }
-    @keyframes spin360 {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    /* === ЭКРАНЫ ВКЛАДОК === */
-    .tab-screen {
-      display: none;
-      padding: 14px 16px 20px;
-      animation: fadeUp 0.16s ease-out;
-    }
-    .tab-screen.active { display: block; }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* === ОБЩИЕ ЭЛЕМЕНТЫ === */
     .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-card);
-      border-radius: var(--radius-card);
-      padding: 14px;
-      box-shadow: var(--shadow-soft);
-      margin-bottom: 12px;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px; margin-bottom: 12px;
     }
-    .section-title {
-      font-size: 16px;
-      font-weight: 800;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .card-title { font-weight: 700; font-size: 15px; }
+    .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .card-body { font-size: 13px; line-height: 1.45; white-space: pre-line; margin-bottom: 10px; }
+    .badge {
+      display: inline-block; padding: 4px 8px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      background: var(--accent-soft); color: #1d4ed8;
     }
 
-    /* Кнопки (чистая заливка #2D7BE8) */
-    .primary-btn {
-      width: 100%;
-      height: 44px;
-      border-radius: var(--radius-pill);
-      background: var(--accent);
-      color: #FFFFFF;
-      font-size: 14px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 0 16px;
-      transition: background 0.14s ease, transform 0.1s ease;
+    select, input {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #bfdbfe;
+      background: #f8fbff; font-size: 14px; color: var(--text); outline: none;
     }
-    .primary-btn:active { background: var(--accent-hover); transform: scale(0.985); }
+    .btn {
+      width: 100%; padding: 11px; border: none; border-radius: 10px;
+      background: var(--accent); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .btn-sm { padding: 7px 12px; font-size: 12px; width: auto; border-radius: 8px; }
+    .btn-outline { background: var(--accent-soft); color: #1d4ed8; }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .row-actions { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
 
-    .secondary-btn {
-      height: 36px;
-      padding: 0 12px;
-      border-radius: var(--radius-pill);
-      background: var(--accent-light);
-      color: var(--accent);
-      font-size: 12.5px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      white-space: nowrap;
-    }
-    .secondary-btn:active { background: #D7E7FC; }
+    .form-row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .empty { text-align: center; color: var(--muted); padding: 36px 16px; font-size: 14px; }
 
-    .ghost-btn {
-      height: 30px;
-      padding: 0 10px;
-      border-radius: var(--radius-pill);
-      background: var(--bg-paper);
-      border: 1px solid var(--border-card);
-      color: var(--text-muted);
-      font-size: 11.5px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+      padding: 8px 4px 14px;
     }
-    .ghost-btn:active { background: var(--bg-soft); color: var(--text-main); }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 8px;
+    }
+    .nav-btn span.ico { font-size: 18px; }
+    .nav-btn.active { color: var(--accent); }
 
-    /* Бейджи */
-    .accent-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 9px;
-      border-radius: var(--radius-pill);
-      background: var(--accent);
-      color: #FFFFFF;
-      font-size: 10.5px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-    .accent-badge.warn { background: var(--warn); }
-    .accent-badge.success { background: var(--success); }
-    .cat-tag {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 8px;
-      border-radius: var(--radius-pill);
-      background: var(--bg-soft);
-      color: var(--accent);
-      font-size: 10.5px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    /* Пилюли-фильтры */
-    .pills-row {
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      padding: 2px 16px 12px;
-      margin: 0 -16px;
-      scrollbar-width: none;
-    }
-    .pills-row::-webkit-scrollbar { display: none; }
-    .filter-pill {
-      flex-shrink: 0;
-      height: 34px;
-      padding: 0 13px;
-      border-radius: var(--radius-pill);
-      background: var(--bg-card);
-      border: 1px solid var(--border-card);
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text-main);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .filter-pill .pill-cnt {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 99px;
-      background: var(--bg-soft);
-      color: var(--text-muted);
-    }
-    .filter-pill.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #FFFFFF;
-    }
-    .filter-pill.active .pill-cnt {
-      background: rgba(255, 255, 255, 0.25);
-      color: #FFFFFF;
-    }
-
-    /* Сегментный переключатель */
-    .seg-control {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background: var(--bg-soft);
-      border: 1px solid var(--border-card);
-      border-radius: 14px;
-      padding: 3px;
-      margin-bottom: 12px;
-      gap: 3px;
-    }
-    .seg-btn {
-      height: 34px;
-      border-radius: 11px;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--text-muted);
-      padding: 0 4px;
-      white-space: nowrap;
-    }
-    .seg-btn.active {
-      background: var(--accent);
-      color: #FFFFFF;
-    }
-
-    /* Степпер - / + */
-    .mini-stepper {
-      display: inline-flex;
-      align-items: center;
-      background: var(--bg-paper);
-      border: 1px solid var(--border-card);
-      border-radius: 99px;
-      height: 28px;
-      padding: 0 3px;
-    }
-    .mini-stepper button {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--text-main);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .mini-stepper button:active { background: var(--accent-light); color: var(--accent); }
-    .mini-stepper span {
-      min-width: 26px;
-      text-align: center;
-      font-size: 12.5px;
-      font-weight: 800;
-    }
-
-    /* === ВКЛАДКА 1: ЗАКАЗЫ === */
-    .orders-toolbar {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-      align-items: center;
-    }
-    .view-toggle {
-      display: inline-flex;
-      background: var(--bg-soft);
-      border: 1px solid var(--border-card);
-      border-radius: 14px;
-      padding: 3px;
-      flex: 1;
-    }
-    .view-toggle-btn {
-      flex: 1;
-      height: 32px;
-      border-radius: 11px;
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--text-muted);
-    }
-    .view-toggle-btn.active {
-      background: var(--accent);
-      color: #FFFFFF;
-    }
-
-    .order-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .status-select {
-      height: 28px;
-      padding: 0 10px;
-      border-radius: var(--radius-pill);
-      border: none;
-      font-size: 12px;
-      font-weight: 800;
-      outline: none;
-    }
-    .status-select.st-new { background: var(--st-new-bg); color: var(--st-new-tx); }
-    .status-select.st-paid { background: var(--st-paid-bg); color: var(--st-paid-tx); }
-    .status-select.st-print { background: var(--st-print-bg); color: var(--st-print-tx); }
-    .status-select.st-sent { background: var(--st-sent-bg); color: var(--st-sent-tx); }
-
-    .tg-chip {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-light);
-      padding: 2px 8px;
-      border-radius: 99px;
-    }
-    .order-items-box {
-      background: #F7FAFD;
-      border: 1px solid var(--border-card);
-      border-radius: 12px;
-      padding: 8px 10px;
-      margin: 8px 0;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 12.5px;
-    }
-    .order-meta-line {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-      line-height: 1.35;
-    }
-    .order-meta-line strong { color: var(--text-main); }
-
-    .track-row {
-      display: flex;
-      gap: 7px;
-      padding-top: 9px;
-      margin-top: 9px;
-      border-top: 1px solid #EEF4FA;
-    }
-    .track-input {
-      flex: 1;
-      height: 36px;
-      background: var(--bg-paper);
-      border: 1px solid var(--border-card);
-      border-radius: 11px;
-      padding: 0 11px;
-      font-size: 13.5px;
-      outline: none;
-    }
-    .track-input:focus { border-color: var(--accent); background: #FFFFFF; }
-
-    /* Табличный вид (как Google Sheets) */
-    .sheet-scroll {
-      background: var(--bg-card);
-      border: 1px solid var(--border-card);
-      border-radius: 16px;
-      overflow-x: auto;
-      box-shadow: var(--shadow-soft);
-    }
-    .sheet-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-      min-width: 780px;
-    }
-    .sheet-table th {
-      background: var(--bg-soft);
-      text-align: left;
-      padding: 9px 10px;
-      font-weight: 800;
-      border-bottom: 1px solid var(--border-card);
-      white-space: nowrap;
-    }
-    .sheet-table td {
-      padding: 9px 10px;
-      border-bottom: 1px solid #EEF4FA;
-      vertical-align: top;
-    }
-
-    /* === ВКЛАДКА 2: СПРОС === */
-    .kpi-3-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .mini-kpi {
-      background: var(--bg-card);
-      border: 1px solid var(--border-card);
-      border-radius: 15px;
-      padding: 10px 8px;
-      text-align: center;
-      box-shadow: var(--shadow-soft);
-    }
-    .mini-kpi-val {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-    .mini-kpi-val.accent { color: var(--accent); }
-    .mini-kpi-val.warn { color: var(--warn); }
-    .mini-kpi-lbl {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-top: 2px;
-      line-height: 1.2;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      background: var(--bg-soft);
-      border-radius: 99px;
-      overflow: hidden;
-      margin: 6px 0;
-    }
-    .progress-fill {
-      height: 100%;
-      border-radius: 99px;
-      background: var(--accent);
-      transition: width 0.25s ease;
-    }
-    .progress-fill.ready { background: var(--warn); }
-
-    .split-bar {
-      width: 100%;
-      height: 6px;
-      border-radius: 99px;
-      background: var(--bg-soft);
-      overflow: hidden;
-      display: flex;
-      margin-bottom: 8px;
-    }
-    .split-anon { background: var(--accent); height: 100%; }
-    .split-named { background: var(--success); height: 100%; }
-
-    .demand-actions {
-      display: flex;
-      gap: 7px;
-      align-items: center;
-      margin-top: 10px;
-    }
-    .btn-tirazh {
-      flex: 1;
-      height: 36px;
-      border-radius: var(--radius-pill);
-      background: var(--accent);
-      color: #FFFFFF;
-      font-size: 12.5px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .btn-tirazh.added {
-      background: var(--success-bg);
-      color: var(--success);
-    }
-
-    /* === ВКЛАДКА 3: ТИПОГРАФИЯ === */
-    .summary-banner {
-      background: var(--accent-light);
-      border: 1px solid #CFE1FA;
-      border-radius: var(--radius-card);
-      padding: 14px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .print-pill {
-      font-size: 11.5px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 99px;
-      white-space: nowrap;
-    }
-    .print-pill.need { background: var(--warn-bg); color: var(--warn); }
-    .print-pill.ok { background: var(--success-bg); color: var(--success); }
-
-    /* === ВКЛАДКА 4: СТАТЫ === */
-    .kpi-2-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .kpi-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-card);
-      border-radius: var(--radius-card);
-      padding: 13px 14px;
-      box-shadow: var(--shadow-soft);
-    }
-    .kpi-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-    .kpi-value {
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .pop-item {
-      padding: 9px 0;
-      border-bottom: 1px solid #EEF4FA;
-    }
-    .pop-item:last-child { border-bottom: none; padding-bottom: 2px; }
-    .pop-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 5px;
-    }
-    .rank-num {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--bg-soft);
-      color: var(--accent);
-      font-size: 11.5px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .rank-num.top1 { background: var(--accent); color: #FFFFFF; }
-
-    /* === ВКЛАДКА 5: ПРОМО === */
-    .form-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .form-input {
-      width: 100%;
-      height: 42px;
-      background: var(--bg-paper);
-      border: 1px solid var(--border-card);
-      border-radius: 12px;
-      padding: 0 12px;
-      outline: none;
-    }
-    .form-input:focus { border-color: var(--accent); background: #FFFFFF; }
-    .dice-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: var(--accent-light);
-      font-size: 18px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .type-toggle {
-      display: inline-flex;
-      background: var(--bg-soft);
-      border: 1px solid var(--border-card);
-      border-radius: 12px;
-      padding: 3px;
-      flex-shrink: 0;
-    }
-    .type-toggle-btn {
-      width: 38px;
-      height: 34px;
-      border-radius: 9px;
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--text-muted);
-    }
-    .type-toggle-btn.active {
-      background: var(--accent);
-      color: #FFFFFF;
-    }
-
-    .promo-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-card);
-      border-radius: var(--radius-card);
-      padding: 13px 14px;
-      margin-bottom: 10px;
-      box-shadow: var(--shadow-soft);
-      transition: opacity 0.2s ease;
-    }
-    .promo-card.inactive { opacity: 0.55; }
-    .switch {
-      position: relative;
-      width: 42px;
-      height: 24px;
-      border-radius: 99px;
-      background: #CBD8E6;
-      transition: background 0.2s ease;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .switch.on { background: var(--accent); }
-    .switch::after {
-      content: "";
-      position: absolute;
-      top: 3px;
-      left: 3px;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      transition: transform 0.2s ease;
-    }
-    .switch.on::after { transform: translateX(18px); }
-    .del-icon-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: var(--danger-bg);
-      color: var(--danger);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    /* === ПАРЯЩЕЕ НИЖНЕЕ МЕНЮ (5 ВКЛАДОК) === */
-    .bottom-nav {
-      position: fixed;
-      bottom: calc(12px + var(--safe-bottom));
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 20px);
-      max-width: 410px;
-      height: 64px;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border-card);
-      border-radius: 32px;
-      box-shadow: 0 10px 28px rgba(28, 49, 74, 0.1);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      align-items: center;
-      padding: 0 4px;
-      z-index: 500;
-    }
-    .nav-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      height: 50px;
-      color: var(--text-muted);
-      font-size: 10px;
-      font-weight: 700;
-    }
-    .nav-item.active { color: var(--accent); }
-    .nav-icon-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .nav-badge {
-      position: absolute;
-      top: -5px;
-      right: -9px;
-      min-width: 16px;
-      height: 16px;
-      padding: 0 4px;
-      border-radius: 99px;
-      background: var(--accent);
-      color: #FFFFFF;
-      font-size: 9.5px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 2px solid #FFFFFF;
-    }
-
-    /* === МОДАЛЬНОЕ ОКНО КОНТАКТОВ === */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(28, 49, 74, 0.38);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 1200;
-    }
-    .modal-overlay.open { display: flex; }
-    .modal-sheet {
-      width: 100%;
-      max-width: 430px;
-      max-height: 82vh;
-      overflow-y: auto;
-      background: var(--bg-paper);
-      border-radius: 24px 24px 0 0;
-      padding: 18px 18px calc(24px + var(--safe-bottom));
-    }
-    .contact-chip-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 14px 0 18px;
-    }
-    .contact-chip {
-      background: var(--bg-card);
-      border: 1px solid var(--border-card);
-      border-radius: 99px;
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    /* === ТОСТ === */
-    .toast {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-20px);
-      background: var(--text-main);
-      color: #FFFFFF;
-      padding: 10px 18px;
-      border-radius: 99px;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 8px 24px rgba(28, 49, 74, 0.22);
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.2s ease;
-      z-index: 1500;
-      white-space: nowrap;
-      max-width: 90vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #lock-screen {
+      display: none; position: fixed; inset: 0; z-index: 100; background: var(--bg);
+      padding: 24px; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+    }
+    #toast {
+      position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; color: #fff; padding: 10px 16px; border-radius: 12px;
+      font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 50;
+    }
+    #toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- ================= ШАПКА ================= -->
-    <header class="app-header">
-      <div class="header-left">
-        <h1 class="header-title">Синий Марс · Админ</h1>
-        <span class="sync-badge" id="sync-status-badge">Синхронизировано ✧</span>
-      </div>
-      <button class="sync-btn" id="sync-btn" aria-label="Обновить данные">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-          <path d="M3 3v5h5"/>
-          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
-          <path d="M16 16h5v5"/>
-        </svg>
-      </button>
-    </header>
 
-    <!-- ================= 1. ЗАКАЗЫ ================= -->
-    <section id="tab-orders" class="tab-screen active">
-      <div class="orders-toolbar">
-        <div class="view-toggle">
-          <button class="view-toggle-btn active" data-view="cards">Карточки</button>
-          <button class="view-toggle-btn" data-view="table">Таблица</button>
-        </div>
-        <button class="secondary-btn" id="export-csv-btn">⬇ Скачать CSV</button>
-      </div>
-      <div class="pills-row" id="order-status-pills"></div>
-      <div id="orders-container"></div>
-    </section>
-
-    <!-- ================= 2. СПРОС ================= -->
-    <section id="tab-demand" class="tab-screen">
-      <div class="kpi-3-grid" id="demand-kpi-grid"></div>
-      <div id="demand-list"></div>
-    </section>
-
-    <!-- ================= 3. ТИПОГРАФИЯ ================= -->
-    <section id="tab-print" class="tab-screen">
-      <div id="print-summary-box"></div>
-      <div id="print-list"></div>
-      <button class="primary-btn" id="copy-print-tz-btn" style="margin-top:4px;">
-        Скопировать ТЗ для типографии
-      </button>
-    </section>
-
-    <!-- ================= 4. СТАТЫ ================= -->
-    <section id="tab-stats" class="tab-screen">
-      <div class="pills-row" id="stats-period-pills"></div>
-      <div class="kpi-2-grid" id="stats-kpi-grid"></div>
-
-      <div class="card">
-        <div class="section-title">Самые популярные позиции ✧</div>
-        <div class="seg-control">
-          <button class="seg-btn active" data-pop-mode="sales">По продажам</button>
-          <button class="seg-btn" data-pop-mode="demand">По спросу</button>
-          <button class="seg-btn" data-pop-mode="revenue">По выручке</button>
-        </div>
-        <div id="popular-list"></div>
-      </div>
-
-      <div class="card">
-        <div class="section-title">Способы доставки</div>
-        <div id="stats-delivery"></div>
-      </div>
-    </section>
-
-    <!-- ================= 5. ПРОМО ================= -->
-    <section id="tab-promos" class="tab-screen">
-      <div class="card">
-        <div class="section-title">Новый промокод</div>
-        <div class="form-row">
-          <input type="text" id="promo-code-input" class="form-input" placeholder="Например, MARS15" style="text-transform:uppercase;font-weight:800;" />
-          <button class="dice-btn" id="promo-random-btn" title="Сгенерировать код">🎲</button>
-        </div>
-        <div class="form-row">
-          <div class="type-toggle">
-            <button class="type-toggle-btn active" data-promo-type="percent">%</button>
-            <button class="type-toggle-btn" data-promo-type="fixed">₽</button>
-          </div>
-          <input type="number" id="promo-val-input" class="form-input" placeholder="Скидка" min="1" />
-          <input type="number" id="promo-limit-input" class="form-input" placeholder="Лимит (∞)" min="1" />
-        </div>
-        <button class="primary-btn" id="create-promo-btn">Создать промокод</button>
-      </div>
-      <div id="promos-list"></div>
-    </section>
+  <div id="lock-screen">
+    <div style="font-size:40px;margin-bottom:12px;">🔒</div>
+    <h2 style="margin-bottom:8px;color:#1e3a8a;">Доступ закрыт</h2>
+    <p id="lock-msg" style="color:#64748b;font-size:14px;max-width:280px;">Эта панель доступна только владельцу магазина «Синий Марс».</p>
   </div>
 
-  <!-- ================= ПАРЯЩЕЕ НИЖНЕЕ МЕНЮ (5 ВКЛАДОК) ================= -->
-  <nav class="bottom-nav">
-    <button class="nav-item active" data-tab="orders">
-      <span class="nav-icon-wrap">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>
-        <span class="nav-badge" id="nav-orders-badge">0</span>
-      </span>
-      <span>Заказы</span>
-    </button>
+  <header>
+    <h1>✦ Синий Марс · Админ</h1>
+    <button class="refresh-btn" onclick="loadData()">↻ Обновить</button>
+  </header>
 
-    <button class="nav-item" data-tab="demand">
-      <span class="nav-icon-wrap">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
-      </span>
-      <span>Спрос</span>
-    </button>
+  <main>
+    <!-- 1. СВОДКА -->
+    <section id="tab-stats" class="tab-content active">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Всего заказов</div>
+          <div class="stat-value" id="st-total">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Новых</div>
+          <div class="stat-value" id="st-new">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Выручка</div>
+          <div class="stat-value" id="st-revenue">0 ₽</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Заявок на допечатку</div>
+          <div class="stat-value" id="st-demand">0</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:6px;">Последние заказы</div>
+        <div id="recent-orders" class="card-sub">Загрузка...</div>
+      </div>
+    </section>
 
-    <button class="nav-item" data-tab="print">
-      <span class="nav-icon-wrap">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-        <span class="nav-badge" id="nav-print-badge">0</span>
-      </span>
-      <span>Типография</span>
-    </button>
+    <!-- 2. ЗАКАЗЫ -->
+    <section id="tab-orders" class="tab-content">
+      <div id="orders-list" class="empty">Загрузка заказов...</div>
+    </section>
 
-    <button class="nav-item" data-tab="stats">
-      <span class="nav-icon-wrap">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-      </span>
-      <span>Статы</span>
-    </button>
+    <!-- 3. СПРОС -->
+    <section id="tab-demand" class="tab-content">
+      <div id="demand-list" class="empty">Загрузка заявок...</div>
+    </section>
 
-    <button class="nav-item" data-tab="promos">
-      <span class="nav-icon-wrap">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
-      </span>
-      <span>Промо</span>
-    </button>
+    <!-- 4. СКЛАД -->
+    <section id="tab-stock" class="tab-content">
+      <div id="stock-list" class="empty">Загрузка склада...</div>
+    </section>
+
+    <!-- 5. ПРОМОКОДЫ -->
+    <section id="tab-promos" class="tab-content">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">Новый промокод</div>
+        <div class="form-row">
+          <input id="promo-code" type="text" placeholder="Код (напр. MARS10)">
+          <input id="promo-disc" type="text" placeholder="Скидка (напр. 10%)" style="max-width:130px;">
+        </div>
+        <button class="btn" onclick="addPromo()">Добавить промокод</button>
+      </div>
+      <div id="promos-list" class="empty">Загрузка промокодов...</div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="nav-btn active" onclick="switchTab('stats', this)"><span class="ico">📊</span>Сводка</button>
+    <button class="nav-btn" onclick="switchTab('orders', this)"><span class="ico">🛍</span>Заказы</button>
+    <button class="nav-btn" onclick="switchTab('demand', this)"><span class="ico">✦</span>Спрос</button>
+    <button class="nav-btn" onclick="switchTab('stock', this)"><span class="ico">📦</span>Склад</button>
+    <button class="nav-btn" onclick="switchTab('promos', this)"><span class="ico">🏷</span>Промо</button>
   </nav>
 
-  <!-- ================= МОДАЛКА: КОНТАКТЫ ЖЕЛАЮЩИХ ================= -->
-  <div class="modal-overlay" id="contacts-modal">
-    <div class="modal-sheet">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-        <h3 style="font-size:18px;font-weight:800;" id="contacts-modal-title">Контакты</h3>
-        <button id="close-contacts-modal" style="width:32px;height:32px;border-radius:50%;background:var(--accent-light);color:var(--accent);font-size:18px;font-weight:800;">×</button>
-      </div>
-      <p style="font-size:13px;color:var(--text-muted);margin-top:4px;" id="contacts-modal-sub"></p>
-      <div class="contact-chip-list" id="contacts-chip-list"></div>
-      <button class="primary-btn" id="copy-contacts-btn">Скопировать ники</button>
-    </div>
-  </div>
-
-  <!-- Тост-уведомление -->
-  <div class="toast" id="toast">Готово</div>
+  <div id="toast">Сохранено</div>
 
   <script>
-    /* =====================================================================
-       КОНФИГУРАЦИЯ (подключение к вашей Google Таблице)
-       ===================================================================== */
-    const CONFIG = {
-      GOOGLE_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzrU3-V9nDCQk6DLmhlY5opxzUlwHnRTMEVwHF91FsJ7rXWPLavWBC1CJcT_zwQabRm6w/exec',
-      ADMIN_TG_ID: '@sonas_do',
-      DEMO_MODE: true
-    };
+    // === НАСТРОЙКИ ===
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby3ZLZqNCFSEYlWr3oQaRik_7tXkmxFoeU0DMy_aTYu9KSN42GY92AOFVrCrtlf5G2RxQ/exec';
+    const ADMIN_ID = '840064986';
+    const ADMIN_KEY = 'aklemaraka';
+    // ==========================================
 
-    /* Актуальные категории магазина («Ручная работа» в конце) */
-    const CATEGORIES = ['Одежда', 'Брелоки', 'Стикеры', 'Открытки', 'Ручная работа'];
+    const STATUSES = ['Новый', 'Оплачен', 'В работе', 'Отправлен', 'Выполнен', 'Отменён'];
+    let appData = { orders: [], demand: [], stock: [], promos: [] };
 
-    /* Фиксированные тарифы доставки */
-    const DELIVERY_RATES = {
-      'Яндекс': { price: 300, label: 'Яндекс (300 ₽)' },
-      'Ozon': { price: 250, label: 'Ozon (250 ₽)' },
-      'Самовывоз': { price: 0, label: 'Самовывоз (0 ₽)' }
-    };
-
-    /* === TELEGRAM WEBAPP SDK === */
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    // Проверка доступа через Telegram WebApp
+    const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) {
-      try {
-        tg.ready();
-        tg.expand();
-        if (tg.setHeaderColor) tg.setHeaderColor('#F9FBFD');
-        if (tg.setBackgroundColor) tg.setBackgroundColor('#F9FBFD');
-      } catch (e) {}
-    }
-
-    function haptic(type = 'light') {
-      try {
-        if (tg && tg.HapticFeedback) {
-          if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
-          else tg.HapticFeedback.impactOccurred('light');
-        }
-      } catch (e) {}
-    }
-
-    /* === ДЕМО-ДАННЫЕ === */
-    const INITIAL_ORDERS = [
-      {
-        id: 108,
-        date: '08.12 16:20',
-        status: 'Новый',
-        name: 'Алина Соколова',
-        tg: '@alina_art',
-        items: [
-          { title: 'Футболка «Орбита»', variant: 'Нежно-голубой · M', category: 'Одежда', qty: 1, price: 2400 },
-          { title: 'Керамический значок «Облако»', variant: 'Ручная лепка', category: 'Ручная работа', qty: 1, price: 650 }
-        ],
-        delivery: 'Яндекс',
-        deliveryCost: 300,
-        address: 'Москва, ул. Покровка, 18 (ПВЗ Яндекс)',
-        total: 3350,
-        track: ''
-      },
-      {
-        id: 107,
-        date: '08.12 12:05',
-        status: 'Оплачен',
-        name: 'Даня Морозов',
-        tg: '@danya_mrz',
-        items: [
-          { title: 'Футболка «Орбита»', variant: 'Молочный · L', category: 'Одежда', qty: 2, price: 2400 },
-          { title: 'Стикерпак «Марс»', variant: 'Матовый винил А6', category: 'Стикеры', qty: 2, price: 280 }
-        ],
-        delivery: 'Ozon',
-        deliveryCost: 250,
-        address: 'Санкт-Петербург, Невский пр., 90 (ПВЗ Ozon)',
-        total: 5610,
-        track: ''
-      },
-      {
-        id: 106,
-        date: '07.12 19:40',
-        status: 'В печати',
-        name: 'Полина К.',
-        tg: '@polly_sky',
-        items: [
-          { title: 'Сет открыток', variant: '3 шт., плотный картон', category: 'Открытки', qty: 2, price: 350 },
-          { title: 'Керамический значок «Облако»', variant: 'Ручная лепка', category: 'Ручная работа', qty: 1, price: 650 }
-        ],
-        delivery: 'Самовывоз',
-        deliveryCost: 0,
-        address: 'По договорённости',
-        total: 1350,
-        track: ''
-      },
-      {
-        id: 105,
-        date: '05.12 15:10',
-        status: 'Отправлен',
-        name: 'Максим Волков',
-        tg: '@max_volkov',
-        items: [
-          { title: 'Футболка «Орбита»', variant: 'Нежно-голубой · M', category: 'Одежда', qty: 1, price: 2400 },
-          { title: 'Стикерпак «Марс»', variant: 'Матовый винил А6', category: 'Стикеры', qty: 3, price: 280 }
-        ],
-        delivery: 'Ozon',
-        deliveryCost: 250,
-        address: 'Казань, ул. Баумана, 44 (ПВЗ Ozon)',
-        total: 3490,
-        track: 'OZ-88412093'
+      tg.ready();
+      tg.expand();
+      const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (user && ADMIN_ID && !ADMIN_ID.includes('ВСТАВЬТЕ') && String(user.id) !== String(ADMIN_ID)) {
+        document.getElementById('lock-screen').style.display = 'flex';
+        throw new Error('Access denied');
       }
-    ];
-
-    const INITIAL_DEMAND = [
-      {
-        id: 'd1',
-        title: 'Брелок «Спутник»',
-        variant: 'Акрил с глиттером, 5 см',
-        category: 'Брелоки',
-        anon: 20,
-        named: 6,
-        target: 30,
-        inPrintRun: false,
-        contacts: ['@max_volkov', '@lera_cosmos', '@oleg_space', '@katya_st', '@dima_orbita', '@nasty_art']
-      },
-      {
-        id: 'd2',
-        title: 'Брелок «Котик на Марсе»',
-        variant: 'Двусторонний акрил, 5 см',
-        category: 'Брелоки',
-        anon: 24,
-        named: 8,
-        target: 30,
-        inPrintRun: false,
-        contacts: ['@alina_art', '@masha_sky', '@danya_mrz', '@polly_cosmos', '@kira_lbd', '@varya_draws', '@nikita_b', '@sofi_mars']
-      },
-      {
-        id: 'd3',
-        title: 'Футболка «Орбита» · XL',
-        variant: 'Нежно-голубой · XL',
-        category: 'Одежда',
-        anon: 8,
-        named: 5,
-        target: 15,
-        inPrintRun: false,
-        contacts: ['@ivan_k', '@sasha_blue', '@roma_m', '@elena_v', '@artem_p']
-      },
-      {
-        id: 'd4',
-        title: 'Керамический значок «Облако»',
-        variant: 'Ручная лепка и роспись',
-        category: 'Ручная работа',
-        anon: 7,
-        named: 4,
-        target: 10,
-        inPrintRun: false,
-        contacts: ['@tanya_ink', '@liza_clay', '@vova_mars', '@anya_blue']
-      }
-    ];
-
-    const INITIAL_STOCK = {
-      'Футболка «Орбита»||Нежно-голубой · M': 1,
-      'Футболка «Орбита»||Молочный · L': 0,
-      'Стикерпак «Марс»||Матовый винил А6': 6,
-      'Сет открыток||3 шт., плотный картон': 4,
-      'Керамический значок «Облако»||Ручная лепка': 1
-    };
-
-    const INITIAL_PROMOS = [
-      { id: 'p1', code: 'MARS10', type: 'percent', value: 10, used: 4, limit: 20, active: true },
-      { id: 'p2', code: 'OZON250', type: 'fixed', value: 250, used: 3, limit: null, active: true },
-      { id: 'p3', code: 'HANDMADE15', type: 'percent', value: 15, used: 10, limit: 10, active: false }
-    ];
-
-    const STATS_DATA = {
-      week: {
-        revenue: 24950,
-        orders: 10,
-        avg: 2495,
-        deliveryTotal: 1950,
-        items: [
-          { title: 'Стикерпак «Марс»', category: 'Стикеры', units: 15, revenue: 4200 },
-          { title: 'Сет открыток', category: 'Открытки', units: 10, revenue: 3500 },
-          { title: 'Керамический значок «Облако»', category: 'Ручная работа', units: 8, revenue: 5200 },
-          { title: 'Футболка «Орбита»', category: 'Одежда', units: 5, revenue: 12000 }
-        ],
-        delivery: { 'Яндекс': 4, 'Ozon': 3, 'Самовывоз': 3 }
-      },
-      month: {
-        revenue: 84600,
-        orders: 34,
-        avg: 2488,
-        deliveryTotal: 6750,
-        items: [
-          { title: 'Стикерпак «Марс»', category: 'Стикеры', units: 44, revenue: 12320 },
-          { title: 'Сет открыток', category: 'Открытки', units: 29, revenue: 10150 },
-          { title: 'Керамический значок «Облако»', category: 'Ручная работа', units: 21, revenue: 13650 },
-          { title: 'Футболка «Орбита»', category: 'Одежда', units: 20, revenue: 48000 }
-        ],
-        delivery: { 'Яндекс': 14, 'Ozon': 11, 'Самовывоз': 9 }
-      },
-      all: {
-        revenue: 219400,
-        orders: 88,
-        avg: 2493,
-        deliveryTotal: 17450,
-        items: [
-          { title: 'Стикерпак «Марс»', category: 'Стикеры', units: 122, revenue: 34160 },
-          { title: 'Сет открыток', category: 'Открытки', units: 76, revenue: 26600 },
-          { title: 'Керамический значок «Облако»', category: 'Ручная работа', units: 54, revenue: 35100 },
-          { title: 'Футболка «Орбита»', category: 'Одежда', units: 51, revenue: 122400 }
-        ],
-        delivery: { 'Яндекс': 36, 'Ozon': 29, 'Самовывоз': 23 }
-      }
-    };
-
-    /* === СОСТОЯНИЕ === */
-    function loadJSON(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (e) { return fallback; }
     }
-    function saveJSON(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
-    }
-
-    const state = {
-      tab: 'orders',
-      orderView: 'cards',
-      orderStatus: 'Все',
-      statsPeriod: 'month',
-      popularMode: 'sales',
-      promoType: 'percent',
-      activeContacts: [],
-      orders: loadJSON('sm_adm3_orders', INITIAL_ORDERS),
-      demand: loadJSON('sm_adm3_demand', INITIAL_DEMAND),
-      stock: loadJSON('sm_adm3_stock', INITIAL_STOCK),
-      promos: loadJSON('sm_adm3_promos', INITIAL_PROMOS)
-    };
-
-    function persist() {
-      saveJSON('sm_adm3_orders', state.orders);
-      saveJSON('sm_adm3_demand', state.demand);
-      saveJSON('sm_adm3_stock', state.stock);
-      saveJSON('sm_adm3_promos', state.promos);
-    }
-
-    /* === УТИЛИТЫ === */
-    const fmtPrice = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
 
     function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove('show'), 2200);
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
     }
 
-    function copyText(text, toastMsg = 'Скопировано') {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        haptic('success');
-        showToast(toastMsg);
-      } catch (e) {
-        showToast('Не удалось скопировать');
-      }
-      document.body.removeChild(ta);
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      if (btn) btn.classList.add('active');
     }
 
-    function statusClass(st) {
-      if (st === 'Новый') return 'st-new';
-      if (st === 'Оплачен') return 'st-paid';
-      if (st === 'В печати') return 'st-print';
-      return 'st-sent';
+    function parsePrice(val) {
+      const num = parseFloat(String(val || '0').replace(/[^\d.]/g, ''));
+      return isNaN(num) ? 0 : num;
     }
 
-    function getPrintQueue() {
-      const map = new Map();
-      state.orders.forEach(o => {
-        if (!['Новый', 'Оплачен', 'В печати'].includes(o.status)) return;
-        o.items.forEach(it => {
-          const key = `${it.title}||${it.variant}`;
-          if (!map.has(key)) {
-            map.set(key, { key, title: it.title, variant: it.variant, category: it.category, ordered: 0, fromDemand: false });
-          }
-          map.get(key).ordered += it.qty;
-        });
-      });
-      state.demand.forEach(d => {
-        if (!d.inPrintRun) return;
-        const key = `${d.title}||${d.variant}`;
-        if (!map.has(key)) {
-          map.set(key, {
-            key,
-            title: d.title,
-            variant: `${d.variant} · из спроса`,
-            category: d.category,
-            ordered: Math.max(d.target, d.anon + d.named),
-            fromDemand: true
-          });
-        }
-      });
-      return Array.from(map.values()).map(r => {
-        const inStock = Math.max(0, Number(state.stock[r.key] || 0));
-        const toPrint = Math.max(0, r.ordered - inStock);
-        return { ...r, inStock, toPrint };
-      }).sort((a, b) => b.toPrint - a.toPrint);
-    }
-
-    function updateNavBadges() {
-      const newOrders = state.orders.filter(o => o.status === 'Новый').length;
-      const oBadge = document.getElementById('nav-orders-badge');
-      oBadge.textContent = newOrders;
-      oBadge.style.display = newOrders > 0 ? 'flex' : 'none';
-
-      const needPrint = getPrintQueue().filter(r => r.toPrint > 0).length;
-      const pBadge = document.getElementById('nav-print-badge');
-      pBadge.textContent = needPrint;
-      pBadge.style.display = needPrint > 0 ? 'flex' : 'none';
-    }
-
-    /* =====================================================================
-       1. ВКЛАДКА: ЗАКАЗЫ
-       ===================================================================== */
-    const ORDER_STATUSES = ['Все', 'Новый', 'Оплачен', 'В печати', 'Отправлен'];
-
-    function getFilteredOrders() {
-      return state.orderStatus === 'Все'
-        ? state.orders
-        : state.orders.filter(o => o.status === state.orderStatus);
-    }
-
-    function renderOrdersTab() {
-      document.getElementById('order-status-pills').innerHTML = ORDER_STATUSES.map(st => {
-        const cnt = st === 'Все' ? state.orders.length : state.orders.filter(o => o.status === st).length;
-        return `
-          <button class="filter-pill ${state.orderStatus === st ? 'active' : ''}" data-order-status="${st}">
-            <span>${st}</span><span class="pill-cnt">${cnt}</span>
-          </button>`;
-      }).join('');
-
-      const list = getFilteredOrders();
-      const container = document.getElementById('orders-container');
-
-      if (!list.length) {
-        container.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);font-weight:700;">Заказов с таким статусом пока нет</div>`;
+    async function loadData() {
+      if (!SCRIPT_URL || SCRIPT_URL.includes('ВСТАВЬТЕ')) {
+        showToast('Вставьте SCRIPT_URL в код admin.html');
         return;
       }
-
-      if (state.orderView === 'cards') {
-        container.innerHTML = list.map(o => {
-          const delLabel = DELIVERY_RATES[o.delivery] ? DELIVERY_RATES[o.delivery].label : `${o.delivery} (${o.deliveryCost} ₽)`;
-          return `
-            <article class="card">
-              <div class="order-head">
-                <div>
-                  <strong style="font-size:14.5px;">#${o.id}</strong>
-                  <span style="font-size:12px;color:var(--text-muted);margin-left:6px;">${o.date}</span>
-                </div>
-                <select class="status-select ${statusClass(o.status)}" data-change-status="${o.id}">
-                  ${['Новый', 'Оплачен', 'В печати', 'Отправлен'].map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
-                </select>
-              </div>
-
-              <div style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800;">
-                <span>${o.name}</span>
-                <span class="tg-chip">${o.tg}</span>
-              </div>
-
-              <div class="order-items-box">
-                ${o.items.map(i => `
-                  <div style="display:flex;justify-content:space-between;gap:8px;">
-                    <span><strong>${i.title}</strong> (${i.variant})</span>
-                    <strong>×${i.qty}</strong>
-                  </div>`).join('')}
-              </div>
-
-              <div class="order-meta-line">Доставка: <strong>${delLabel}</strong></div>
-              <div class="order-meta-line">Адрес / ПВЗ: <strong>${o.address || 'По договорённости'}</strong></div>
-
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
-                <span style="font-size:12.5px;font-weight:700;color:var(--text-muted);">Итого к оплате</span>
-                <strong style="font-size:16.5px;color:var(--accent);">${fmtPrice(o.total)}</strong>
-              </div>
-
-              <div class="track-row">
-                <input type="text" class="track-input" id="track-${o.id}" value="${o.track || ''}" placeholder="Трек-номер..." />
-                <button class="secondary-btn" data-save-track="${o.id}">Сохранить</button>
-              </div>
-            </article>`;
-        }).join('');
-      } else {
-        container.innerHTML = `
-          <div class="sheet-scroll">
-            <table class="sheet-table">
-              <thead>
-                <tr><th>#</th><th>Дата</th><th>Статус</th><th>Покупатель</th><th>Состав заказа</th><th>Доставка</th><th>ПВЗ / Адрес</th><th>Сумма</th><th>Трек</th></tr>
-              </thead>
-              <tbody>
-                ${list.map(o => `
-                  <tr>
-                    <td><strong>#${o.id}</strong></td>
-                    <td style="white-space:nowrap;">${o.date}</td>
-                    <td>
-                      <select class="status-select ${statusClass(o.status)}" data-change-status="${o.id}" style="height:25px;font-size:11px;">
-                        ${['Новый', 'Оплачен', 'В печати', 'Отправлен'].map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
-                      </select>
-                    </td>
-                    <td style="white-space:nowrap;"><strong>${o.name}</strong><br><span style="color:var(--accent);">${o.tg}</span></td>
-                    <td style="min-width:170px;">${o.items.map(i => `${i.title} (${i.variant}) ×${i.qty}`).join('<br>')}</td>
-                    <td style="white-space:nowrap;">${o.delivery} (${o.deliveryCost} ₽)</td>
-                    <td style="min-width:150px;">${o.address || 'По договорённости'}</td>
-                    <td style="white-space:nowrap;font-weight:800;">${fmtPrice(o.total)}</td>
-                    <td style="white-space:nowrap;">${o.track || '—'}</td>
-                  </tr>`).join('')}
-              </tbody>
-            </table>
-          </div>`;
+      showToast('Обновляю...');
+      try {
+        const res = await fetch(SCRIPT_URL + '?key=' + encodeURIComponent(ADMIN_KEY));
+        const json = await res.json();
+        if (!json.ok) {
+          showToast('Ошибка доступа: проверьте ADMIN_KEY');
+          return;
+        }
+        appData = json;
+        renderAll();
+        showToast('Данные обновлены');
+      } catch (e) {
+        showToast('Ошибка загрузки таблицы');
       }
     }
 
-    /* =====================================================================
-       2. ВКЛАДКА: СПРОС (ЗАЯВКИ НА ДОПЕЧАТКУ)
-       ===================================================================== */
-    function renderDemandTab() {
-      const totalReq = state.demand.reduce((s, d) => s + d.anon + d.named, 0);
-      const totalAnon = state.demand.reduce((s, d) => s + d.anon, 0);
-      const anonPct = totalReq ? Math.round((totalAnon / totalReq) * 100) : 0;
-      const waitingCnt = state.demand.length;
-
-      document.getElementById('demand-kpi-grid').innerHTML = `
-        <div class="mini-kpi">
-          <div class="mini-kpi-val accent">${totalReq}</div>
-          <div class="mini-kpi-lbl">Всего заявок</div>
-        </div>
-        <div class="mini-kpi">
-          <div class="mini-kpi-val">${anonPct}%</div>
-          <div class="mini-kpi-lbl">Анонимных</div>
-        </div>
-        <div class="mini-kpi">
-          <div class="mini-kpi-val warn">${waitingCnt}</div>
-          <div class="mini-kpi-lbl">Позиций ждут тираж</div>
-        </div>`;
-
-      document.getElementById('demand-list').innerHTML = state.demand.map(d => {
-        const total = d.anon + d.named;
-        const pct = Math.min(100, Math.round((total / d.target) * 100));
-        const anonShare = total ? Math.round((d.anon / total) * 100) : 0;
-        const namedShare = 100 - anonShare;
-        const isReady = total >= d.target;
-
-        return `
-          <article class="card">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;">
-              <div>
-                <div style="font-size:15px;font-weight:800;line-height:1.25;">${d.title}</div>
-                <div style="display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap;">
-                  <span class="cat-tag">${d.category}</span>
-                  <span style="font-size:11.5px;color:var(--text-muted);font-weight:600;">${d.variant}</span>
-                </div>
-              </div>
-              ${d.inPrintRun
-                ? `<span class="accent-badge success">В тираже ✓</span>`
-                : isReady
-                  ? `<span class="accent-badge warn">Пора печатать</span>`
-                  : `<span class="accent-badge">${pct}%</span>`
-              }
-            </div>
-
-            <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin-top:8px;">
-              <span>Спрос: <strong>${total} / ${d.target} шт.</strong></span>
-              <span style="color:var(--text-muted);">${d.anon} анон. · ${d.named} с ником</span>
-            </div>
-
-            <div class="progress-track">
-              <div class="progress-fill ${isReady ? 'ready' : ''}" style="width:${pct}%"></div>
-            </div>
-
-            <div class="split-bar" title="Анонимные / с ником">
-              <div class="split-anon" style="width:${anonShare}%"></div>
-              <div class="split-named" style="width:${namedShare}%"></div>
-            </div>
-
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span style="font-size:11px;font-weight:700;color:var(--text-muted);">Синий — анонимно, зелёный — с ником</span>
-              <button class="ghost-btn" data-sim-anon="${d.id}">+1 анонимно</button>
-            </div>
-
-            <div class="demand-actions">
-              <button class="btn-tirazh ${d.inPrintRun ? 'added' : ''}" data-toggle-run="${d.id}">
-                ${d.inPrintRun ? 'В Типографии ✓' : 'В тираж'}
-              </button>
-              <button class="secondary-btn" data-open-contacts="${d.id}">Контакты (${d.named})</button>
-            </div>
-          </article>`;
-      }).join('');
-    }
-
-    /* =====================================================================
-       3. ВКЛАДКА: ТИПОГРАФИЯ
-       ===================================================================== */
-    function renderPrintTab() {
-      const rows = getPrintQueue();
-      const totalOrdered = rows.reduce((s, r) => s + r.ordered, 0);
-      const totalToPrint = rows.reduce((s, r) => s + r.toPrint, 0);
-
-      document.getElementById('print-summary-box').innerHTML = `
-        <div class="summary-banner">
-          <div>
-            <div style="font-size:12px;font-weight:700;color:var(--text-muted);">Всего нужно по заказам и спросу</div>
-            <div style="font-size:16px;font-weight:800;">${totalOrdered} шт.</div>
-          </div>
-          <div style="text-align:right;">
-            <div style="font-size:12px;font-weight:700;color:var(--text-muted);">Допечатать</div>
-            <div style="font-size:20px;font-weight:800;color:var(--warn);">${totalToPrint} шт.</div>
-          </div>
-        </div>`;
-
-      document.getElementById('print-list').innerHTML = rows.map(r => `
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
-            <div>
-              <div style="font-size:14.5px;font-weight:800;line-height:1.25;">${r.title}</div>
-              <div style="display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap;">
-                <span class="cat-tag">${r.category}</span>
-                <span style="font-size:11.5px;font-weight:600;color:var(--text-muted);">${r.variant}</span>
-              </div>
-            </div>
-            <span class="print-pill ${r.toPrint > 0 ? 'need' : 'ok'}">
-              ${r.toPrint > 0 ? `Допечатать: ${r.toPrint} шт.` : 'В наличии ✓'}
-            </span>
-          </div>
-
-          <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid #EEF4FA;font-size:12.5px;font-weight:700;color:var(--text-muted);">
-            <span>Заказано: <strong style="color:var(--text-main);">${r.ordered} шт.</strong></span>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <span>Склад:</span>
-              <div class="mini-stepper">
-                <button data-stock-dec="${r.key}">−</button>
-                <span>${r.inStock}</span>
-                <button data-stock-inc="${r.key}">+</button>
-              </div>
-            </div>
-          </div>
-        </div>`).join('');
-    }
-
-    /* =====================================================================
-       4. ВКЛАДКА: СТАТЫ
-       ===================================================================== */
-    const STATS_PERIODS = [
-      { id: 'week', label: 'Неделя' },
-      { id: 'month', label: 'Месяц' },
-      { id: 'all', label: 'Всё время' }
-    ];
-
-    function renderStatsTab() {
-      document.getElementById('stats-period-pills').innerHTML = STATS_PERIODS.map(p => `
-        <button class="filter-pill ${state.statsPeriod === p.id ? 'active' : ''}" data-stats-period="${p.id}">${p.label}</button>
-      `).join('');
-
-      const data = STATS_DATA[state.statsPeriod];
-
-      document.getElementById('stats-kpi-grid').innerHTML = `
-        <div class="kpi-card">
-          <div class="kpi-label">Выручка</div>
-          <div class="kpi-value" style="color:var(--accent);">${fmtPrice(data.revenue)}</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Заказов</div>
-          <div class="kpi-value">${data.orders} шт.</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Средний чек</div>
-          <div class="kpi-value">${fmtPrice(data.avg)}</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Доставка</div>
-          <div class="kpi-value">${fmtPrice(data.deliveryTotal)}</div>
-        </div>`;
-
-      document.querySelectorAll('[data-pop-mode]').forEach(b => {
-        b.classList.toggle('active', b.dataset.popMode === state.popularMode);
+    async function postAction(payload) {
+      payload.key = ADMIN_KEY;
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
       });
+    }
 
-      const popEl = document.getElementById('popular-list');
-      if (state.popularMode === 'sales') {
-        const sorted = [...data.items].sort((a, b) => b.units - a.units);
-        const maxU = sorted[0].units || 1;
-        popEl.innerHTML = sorted.map((it, idx) => `
-          <div class="pop-item">
-            <div class="pop-head">
-              <div style="display:flex;align-items:center;gap:7px;min-width:0;">
-                <span class="rank-num ${idx === 0 ? 'top1' : ''}">${idx + 1}</span>
-                <div style="min-width:0;">
-                  <div style="font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.title}</div>
-                  <span class="cat-tag">${it.category}</span>
-                </div>
-              </div>
-              <strong style="font-size:13px;white-space:nowrap;">${it.units} шт.</strong>
-            </div>
-            <div class="progress-track"><div class="progress-fill" style="width:${Math.round((it.units / maxU) * 100)}%"></div></div>
-          </div>`).join('');
-      } else if (state.popularMode === 'demand') {
-        const sorted = [...state.demand].sort((a, b) => (b.anon + b.named) - (a.anon + a.named));
-        const maxD = Math.max(...sorted.map(d => d.anon + d.named), 1);
-        popEl.innerHTML = sorted.map((d, idx) => {
-          const tot = d.anon + d.named;
+    function stripHeader(rows) {
+      if (!rows || rows.length === 0) return [];
+      const first = String(rows[0].cells[0] || '').toLowerCase();
+      if (first.includes('дата') || first.includes('код') || first.includes('товар') || first.includes('назв')) {
+        return rows.slice(1);
+      }
+      return rows;
+    }
+
+    function renderAll() {
+      const orders = stripHeader(appData.orders).reverse();
+      const demand = stripHeader(appData.demand).reverse();
+      const stock = stripHeader(appData.stock);
+      const promos = stripHeader(appData.promos);
+
+      // Сводка
+      const newCount = orders.filter(o => (o.cells[8] || 'Новый') === 'Новый').length;
+      const revenue = orders.reduce((sum, o) => sum + parsePrice(o.cells[4]), 0);
+      document.getElementById('st-total').textContent = orders.length;
+      document.getElementById('st-new').textContent = newCount;
+      document.getElementById('st-revenue').textContent = revenue.toLocaleString('ru-RU') + ' ₽';
+      document.getElementById('st-demand').textContent = demand.length;
+
+      const recentEl = document.getElementById('recent-orders');
+      if (orders.length === 0) {
+        recentEl.textContent = 'Заказов пока нет';
+      } else {
+        recentEl.innerHTML = orders.slice(0, 3).map(o =>
+          `<div style="padding:8px 0;border-bottom:1px solid #eff6ff;">
+            <b>${o.cells[1] || 'Без имени'}</b> · ${o.cells[4] || '—'}
+            <div style="font-size:12px;color:#64748b;">${o.cells[0] || ''} · ${o.cells[8] || 'Новый'}</div>
+          </div>`
+        ).join('');
+      }
+
+      // Заказы
+      const ordersEl = document.getElementById('orders-list');
+      if (orders.length === 0) {
+        ordersEl.innerHTML = '<div class="empty">Заказов пока нет</div>';
+      } else {
+        ordersEl.innerHTML = orders.map(o => {
+          const c = o.cells;
+          const status = c[8] || 'Новый';
+          const opts = STATUSES.map(s => `<option value="${s}" ${s === status ? 'selected' : ''}>${s}</option>`).join('');
           return `
-            <div class="pop-item">
-              <div class="pop-head">
-                <div style="display:flex;align-items:center;gap:7px;min-width:0;">
-                  <span class="rank-num ${idx === 0 ? 'top1' : ''}">${idx + 1}</span>
-                  <div style="min-width:0;">
-                    <div style="font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${d.title}</div>
-                    <span class="cat-tag">${d.category}</span>
-                  </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">${c[1] || 'Без имени'} ${c[2] ? '(' + c[2] + ')' : ''}</div>
+                  <div class="card-sub">${c[0] || ''}</div>
                 </div>
-                <strong style="font-size:13px;white-space:nowrap;">${tot} заявок</strong>
+                <span class="badge">${c[4] || '—'}</span>
               </div>
-              <div class="progress-track"><div class="progress-fill ready" style="width:${Math.round((tot / maxD) * 100)}%"></div></div>
+              <div class="card-body">🛍 ${c[3] || '—'}\n📦 ${c[5] || '—'}${c[6] ? '\n📍 ' + c[6] : ''}${c[7] ? '\n💬 ' + c[7] : ''}</div>
+              <select onchange="changeStatus(${o.row}, this.value)">${opts}</select>
             </div>`;
         }).join('');
+      }
+
+      // Спрос
+      const demandEl = document.getElementById('demand-list');
+      if (demand.length === 0) {
+        demandEl.innerHTML = '<div class="empty">Заявок на допечатку пока нет</div>';
       } else {
-        const sorted = [...data.items].sort((a, b) => b.revenue - a.revenue);
-        const maxR = sorted[0].revenue || 1;
-        popEl.innerHTML = sorted.map((it, idx) => `
-          <div class="pop-item">
-            <div class="pop-head">
-              <div style="display:flex;align-items:center;gap:7px;min-width:0;">
-                <span class="rank-num ${idx === 0 ? 'top1' : ''}">${idx + 1}</span>
-                <div style="min-width:0;">
-                  <div style="font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.title}</div>
-                  <span class="cat-tag">${it.category}</span>
+        demandEl.innerHTML = demand.map(d => {
+          const c = d.cells;
+          return `
+            <div class="card">
+              <div class="card-title">${c[1] || 'Товар'}</div>
+              <div class="card-sub">${c[0] || ''} · ${c[3] || 'Анонимно'}</div>
+              ${c[2] || c[4] ? `<div class="card-body" style="margin-top:6px;margin-bottom:0;">${c[2] ? 'Вариант: ' + c[2] : ''}${c[4] ? '\n' + c[4] : ''}</div>` : ''}
+            </div>`;
+        }).join('');
+      }
+
+      // Склад
+      const stockEl = document.getElementById('stock-list');
+      if (stock.length === 0) {
+        stockEl.innerHTML = '<div class="empty">Лист «Склад» пока пуст.<br>Добавьте туда товары и остатки в Google Таблице.</div>';
+      } else {
+        stockEl.innerHTML = stock.map(s => {
+          const c = s.cells;
+          return `
+            <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div class="card-title">${c[0] || 'Товар'}</div>
+                <div class="card-sub">${c[1] || ''}</div>
+              </div>
+              <span class="badge">${c[2] !== undefined && c[2] !== '' ? c[2] + ' шт.' : '—'}</span>
+            </div>`;
+        }).join('');
+      }
+
+      // Промокоды
+      const promosEl = document.getElementById('promos-list');
+      if (promos.length === 0) {
+        promosEl.innerHTML = '<div class="empty">Промокодов пока нет</div>';
+      } else {
+        promosEl.innerHTML = promos.map(p => {
+          const c = p.cells;
+          const isActive = String(c[2] || '').toLowerCase() !== 'выкл';
+          return `
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">${c[0] || '—'}</div>
+                  <div class="card-sub">Скидка: ${c[1] || '—'} · Использований: ${c[3] || 0}</div>
                 </div>
+                <span class="badge" style="${isActive ? '' : 'background:#f1f5f9;color:#64748b;'}">${isActive ? 'Активен' : 'Выкл'}</span>
               </div>
-              <strong style="font-size:13px;white-space:nowrap;color:var(--success);">${fmtPrice(it.revenue)}</strong>
-            </div>
-            <div class="progress-track"><div class="progress-fill" style="width:${Math.round((it.revenue / maxR) * 100)}%;background:var(--success);"></div></div>
-          </div>`).join('');
-      }
-
-      /* Способы доставки: Яндекс (300 ₽), Ozon (250 ₽), Самовывоз (0 ₽) */
-      const delEntries = [
-        { key: 'Яндекс', label: 'Яндекс (300 ₽)', count: data.delivery['Яндекс'] || 0 },
-        { key: 'Ozon', label: 'Ozon (250 ₽)', count: data.delivery['Ozon'] || 0 },
-        { key: 'Самовывоз', label: 'Самовывоз (0 ₽)', count: data.delivery['Самовывоз'] || 0 }
-      ];
-      const delSum = delEntries.reduce((s, e) => s + e.count, 0) || 1;
-      document.getElementById('stats-delivery').innerHTML = delEntries.map(e => {
-        const pct = Math.round((e.count / delSum) * 100);
-        return `
-          <div style="margin-bottom:10px;">
-            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:4px;">
-              <span>${e.label}</span>
-              <span>${e.count} (${pct}%)</span>
-            </div>
-            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-          </div>`;
-      }).join('');
-    }
-
-    /* =====================================================================
-       5. ВКЛАДКА: ПРОМО
-       ===================================================================== */
-    function renderPromosTab() {
-      const container = document.getElementById('promos-list');
-      if (!state.promos.length) {
-        container.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);font-weight:700;">Промокодов пока нет</div>`;
-        return;
-      }
-      container.innerHTML = state.promos.map(p => {
-        const disc = p.type === 'percent' ? `-${p.value}%` : `-${p.value} ₽`;
-        return `
-          <div class="promo-card ${p.active ? '' : 'inactive'}">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-              <div style="display:flex;align-items:center;gap:8px;">
-                <span style="font-size:16px;font-weight:800;letter-spacing:0.04em;">${p.code}</span>
-                <span class="accent-badge">${disc}</span>
+              <div class="row-actions">
+                <button class="btn btn-sm btn-outline" onclick="togglePromo(${p.row}, ${!isActive})">${isActive ? 'Выключить' : 'Включить'}</button>
+                <button class="btn btn-sm btn-danger" onclick="deletePromo(${p.row})">Удалить</button>
               </div>
-              <div style="display:flex;align-items:center;gap:8px;">
-                <div class="switch ${p.active ? 'on' : ''}" data-toggle-promo="${p.id}"></div>
-                <button class="del-icon-btn" data-delete-promo="${p.id}" aria-label="Удалить">×</button>
-              </div>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid #EEF4FA;">
-              <span style="font-size:12.5px;font-weight:700;color:var(--text-muted);">Использовано: ${p.used} / ${p.limit ? p.limit : '∞'}</span>
-              <button class="secondary-btn" style="height:30px;font-size:12px;" data-copy-promo="${p.code}">Скопировать</button>
-            </div>
-          </div>`;
-      }).join('');
+            </div>`;
+        }).join('');
+      }
     }
 
-    /* === ОБЩИЙ РЕНДЕР И НАВИГАЦИЯ === */
-    function renderAll() {
-      updateNavBadges();
-      if (state.tab === 'orders') renderOrdersTab();
-      if (state.tab === 'demand') renderDemandTab();
-      if (state.tab === 'print') renderPrintTab();
-      if (state.tab === 'stats') renderStatsTab();
-      if (state.tab === 'promos') renderPromosTab();
+    async function changeStatus(row, status) {
+      showToast('Сохраняю статус...');
+      await postAction({ action: 'updateStatus', row: row, status: status });
+      showToast('Статус обновлён');
     }
 
-    function switchTab(tab) {
-      haptic('light');
-      state.tab = tab;
-      document.querySelectorAll('.tab-screen').forEach(s => s.classList.remove('active'));
-      document.getElementById(`tab-${tab}`).classList.add('active');
-      document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      renderAll();
-      window.scrollTo({ top: 0, behavior: 'instant' });
+    async function addPromo() {
+      const code = document.getElementById('promo-code').value.trim().toUpperCase();
+      const discount = document.getElementById('promo-disc').value.trim();
+      if (!code || !discount) { showToast('Заполните код и скидку'); return; }
+      showToast('Добавляю...');
+      await postAction({ action: 'addPromo', code: code, discount: discount });
+      document.getElementById('promo-code').value = '';
+      document.getElementById('promo-disc').value = '';
+      loadData();
     }
 
-    /* === ДЕЛЕГИРОВАНИЕ СОБЫТИЙ === */
-    document.addEventListener('click', (e) => {
-      const nav = e.target.closest('.nav-item');
-      if (nav) { switchTab(nav.dataset.tab); return; }
+    async function togglePromo(row, active) {
+      showToast('Обновляю...');
+      await postAction({ action: 'togglePromo', row: row, active: active });
+      loadData();
+    }
 
-      if (e.target.closest('#sync-btn')) {
-        const btn = document.getElementById('sync-btn');
-        btn.classList.add('spinning');
-        haptic('light');
-        setTimeout(() => {
-          btn.classList.remove('spinning');
-          renderAll();
-          showToast('Синхронизировано с Google Таблицей ✧');
-        }, 600);
-        return;
-      }
+    async function deletePromo(row) {
+      showToast('Удаляю...');
+      await postAction({ action: 'deletePromo', row: row });
+      loadData();
+    }
 
-      /* Заказы */
-      const vBtn = e.target.closest('[data-view]');
-      if (vBtn) {
-        state.orderView = vBtn.dataset.view;
-        document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === state.orderView));
-        haptic('light'); renderOrdersTab(); return;
-      }
-      const oSt = e.target.closest('[data-order-status]');
-      if (oSt) { state.orderStatus = oSt.dataset.orderStatus; haptic('light'); renderOrdersTab(); return; }
-
-      const saveTr = e.target.closest('[data-save-track]');
-      if (saveTr) {
-        const id = Number(saveTr.dataset.saveTrack);
-        const ord = state.orders.find(o => o.id === id);
-        const inp = document.getElementById(`track-${id}`);
-        if (ord && inp) {
-          ord.track = inp.value.trim();
-          persist(); haptic('success');
-          showToast(`Трек-номер для #${id} сохранён`);
-        }
-        return;
-      }
-
-      if (e.target.closest('#export-csv-btn')) {
-        const rows = [
-          ['ID', 'Дата', 'Статус', 'Покупатель', 'Telegram', 'Доставка', 'Стоимость доставки', 'Адрес / ПВЗ', 'Сумма', 'Трек'],
-          ...getFilteredOrders().map(o => [o.id, o.date, o.status, o.name, o.tg, o.delivery, o.deliveryCost, o.address, o.total, o.track || ''])
-        ];
-        const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'siniy-mars-orders.csv';
-        a.click();
-        showToast('CSV-файл скачан');
-        return;
-      }
-
-      /* Спрос */
-      const simBtn = e.target.closest('[data-sim-anon]');
-      if (simBtn) {
-        const item = state.demand.find(d => d.id === simBtn.dataset.simAnon);
-        if (item) {
-          item.anon += 1;
-          persist(); haptic('light'); renderAll();
-          showToast(`+1 анонимная заявка: ${item.title}`);
-        }
-        return;
-      }
-
-      const runBtn = e.target.closest('[data-toggle-run]');
-      if (runBtn) {
-        const item = state.demand.find(d => d.id === runBtn.dataset.toggleRun);
-        if (item) {
-          item.inPrintRun = !item.inPrintRun;
-          persist(); haptic('success'); renderAll();
-          showToast(item.inPrintRun ? `«${item.title}» добавлен в Типографию` : `Убрано из Типографии`);
-        }
-        return;
-      }
-
-      const contactsBtn = e.target.closest('[data-open-contacts]');
-      if (contactsBtn) {
-        const item = state.demand.find(d => d.id === contactsBtn.dataset.openContacts);
-        if (item) {
-          state.activeContacts = item.contacts;
-          document.getElementById('contacts-modal-title').textContent = `Контакты (${item.contacts.length})`;
-          document.getElementById('contacts-modal-sub').textContent = `Позиция: ${item.title}`;
-          document.getElementById('contacts-chip-list').innerHTML = item.contacts.map(c => `<span class="contact-chip">${c}</span>`).join('');
-          document.getElementById('contacts-modal').classList.add('open');
-          haptic('light');
-        }
-        return;
-      }
-      if (e.target.closest('#close-contacts-modal') || e.target.id === 'contacts-modal') {
-        document.getElementById('contacts-modal').classList.remove('open');
-        return;
-      }
-      if (e.target.closest('#copy-contacts-btn')) {
-        copyText(state.activeContacts.join(', '), 'Ники скопированы');
-        return;
-      }
-
-      /* Типография */
-      const sInc = e.target.closest('[data-stock-inc]');
-      if (sInc) {
-        const k = sInc.dataset.stockInc;
-        state.stock[k] = Number(state.stock[k] || 0) + 1;
-        persist(); renderPrintTab(); updateNavBadges();
-        return;
-      }
-      const sDec = e.target.closest('[data-stock-dec]');
-      if (sDec) {
-        const k = sDec.dataset.stockDec;
-        state.stock[k] = Math.max(0, Number(state.stock[k] || 0) - 1);
-        persist(); renderPrintTab(); updateNavBadges();
-        return;
-      }
-      if (e.target.closest('#copy-print-tz-btn')) {
-        const rows = getPrintQueue().filter(r => r.toPrint > 0);
-        if (!rows.length) { showToast('Всё уже есть в наличии ✓'); return; }
-        const lines = ['ТЗ в типографию «Синий Марс» ✧', ''];
-        rows.forEach(r => lines.push(`• ${r.title} (${r.variant}) — ${r.toPrint} шт.`));
-        copyText(lines.join('\n'), 'ТЗ для типографии скопировано');
-        return;
-      }
-
-      /* Статы */
-      const sPer = e.target.closest('[data-stats-period]');
-      if (sPer) { state.statsPeriod = sPer.dataset.statsPeriod; haptic('light'); renderStatsTab(); return; }
-      const pMode = e.target.closest('[data-pop-mode]');
-      if (pMode) { state.popularMode = pMode.dataset.popMode; haptic('light'); renderStatsTab(); return; }
-
-      /* Промо */
-      const pType = e.target.closest('[data-promo-type]');
-      if (pType) {
-        state.promoType = pType.dataset.promoType;
-        document.querySelectorAll('[data-promo-type]').forEach(b => b.classList.toggle('active', b.dataset.promoType === state.promoType));
-        return;
-      }
-      if (e.target.closest('#promo-random-btn')) {
-        const w = ['MARS', 'ORBITA', 'CLOUD', 'OZON', 'BLUE'][Math.floor(Math.random() * 5)];
-        const n = [10, 15, 20, 250, 300][Math.floor(Math.random() * 5)];
-        document.getElementById('promo-code-input').value = w + n;
-        haptic('light');
-        return;
-      }
-      if (e.target.closest('#create-promo-btn')) {
-        const cIn = document.getElementById('promo-code-input');
-        const vIn = document.getElementById('promo-val-input');
-        const lIn = document.getElementById('promo-limit-input');
-        const code = cIn.value.trim().toUpperCase().replace(/\s+/g, '');
-        const val = Number(vIn.value);
-        if (!code || !val) { showToast('Введите код и размер скидки'); return; }
-        state.promos.unshift({
-          id: 'p_' + Date.now(),
-          code,
-          type: state.promoType,
-          value: val,
-          used: 0,
-          limit: lIn.value ? Number(lIn.value) : null,
-          active: true
-        });
-        persist(); cIn.value = ''; vIn.value = ''; lIn.value = '';
-        renderPromosTab(); haptic('success');
-        showToast(`Промокод ${code} создан`);
-        return;
-      }
-      const togP = e.target.closest('[data-toggle-promo]');
-      if (togP) {
-        const p = state.promos.find(x => x.id === togP.dataset.togglePromo);
-        if (p) {
-          p.active = !p.active;
-          persist(); renderPromosTab();
-          showToast(p.active ? `${p.code} включён` : `${p.code} выключен`);
-        }
-        return;
-      }
-      const delP = e.target.closest('[data-delete-promo]');
-      if (delP) {
-        const idx = state.promos.findIndex(x => x.id === delP.dataset.deletePromo);
-        if (idx >= 0) {
-          const code = state.promos[idx].code;
-          state.promos.splice(idx, 1);
-          persist(); renderPromosTab();
-          showToast(`Промокод ${code} удалён`);
-        }
-        return;
-      }
-      const cpP = e.target.closest('[data-copy-promo]');
-      if (cpP) { copyText(cpP.dataset.copyPromo, `Промокод ${cpP.dataset.copyPromo} скопирован`); return; }
-    });
-
-    document.addEventListener('change', (e) => {
-      const sel = e.target.closest('[data-change-status]');
-      if (sel) {
-        const id = Number(sel.dataset.changeStatus);
-        const ord = state.orders.find(o => o.id === id);
-        if (ord) {
-          ord.status = sel.value;
-          persist(); renderAll(); haptic('success');
-          showToast(`Заказ #${id}: ${ord.status}`);
-        }
-      }
-    });
-
-    /* === СТАРТ === */
-    renderAll();
+    loadData();
   </script>
 </body>
 </html>
