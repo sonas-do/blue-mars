@@ -175,16 +175,6 @@
       font-weight: 600;
       color: var(--text-muted);
     }
-    .hero-hint {
-      margin-top: 6px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text-muted);
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid var(--border-card);
-      padding: 4px 10px;
-      border-radius: var(--radius-pill);
-    }
 
     /* === КАТЕГОРИИ === */
     .categories-row {
@@ -421,6 +411,7 @@
       height: auto;
       display: block;
       margin-bottom: 14px;
+      border-radius: 14px;
     }
     .empty-bag-circle {
       width: 72px;
@@ -707,6 +698,7 @@
     }
     .size-row {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       margin: 8px 0 10px;
     }
@@ -1021,7 +1013,7 @@
       <div id="cart-content"></div>
     </section>
 
-    <!-- ================= 4. ИНФО ================= -->
+    <!-- ================= 5. ИНФО ================= -->
     <section id="screen-info" class="screen">
       <div class="screen-head">
         <h2 class="screen-title">О магазине</h2>
@@ -1029,7 +1021,7 @@
       <div id="info-blocks-container"></div>
     </section>
 
-    <!-- ================= 5. КАРТОЧКА ТОВАРА ================= -->
+    <!-- ================= 6. КАРТОЧКА ТОВАРА ================= -->
     <section id="screen-detail" class="screen">
       <div class="detail-top-bar">
         <button class="back-btn" id="detail-back-btn">
@@ -1176,12 +1168,14 @@
 
   <script>
     /* =====================================================================
-       1. ОСНОВНЫЕ НАСТРОЙКИ (меняйте картинки и тексты здесь)
+       1. ОСНОВНЫЕ НАСТРОЙКИ (управляются из админки, здесь — значения по умолчанию)
        ===================================================================== */
     const CONFIG = {
-      SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzrU3-V9nDCQk6DLmhlY5opxzUlwHnRTMEVwHF91FsJ7rXWPLavWBC1CJcT_zwQabRm6w/exec',
-      BANNER_IMAGE_URL: '',      // Впишите 'banner.png', когда загрузите обложку на GitHub
-      EMPTY_CART_IMAGE_URL: '',  // Впишите 'feather.png', когда загрузите перо для пустой корзины
+      SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzTyAQRTMw5n-Mv_NWpBqC39wt46M69RXqpE4qxHTHNyDBJ1ELh54-PtzkmPmrIMtkieg/exec',
+      SHOP_TITLE: 'Синий Марс',
+      SHOP_SUBTITLE: 'авторский мерч и прикольные штучки',
+      BANNER_IMAGE_URL: '',
+      EMPTY_CART_IMAGE_URL: '',
       EMPTY_CART_TITLE: 'Корзина пока пустая',
       EMPTY_CART_TEXT: 'Самое время выбрать футболку, открытки, стикерпак или что-то из ручной работы.'
     };
@@ -1189,7 +1183,7 @@
     /* =====================================================================
        2. СПОСОБЫ ДОСТАВКИ И ЦЕНЫ
        ===================================================================== */
-    const DELIVERY_OPTIONS = [
+    let DELIVERY_OPTIONS = [
       {
         id: 'yandex',
         label: 'Яндекс',
@@ -1220,9 +1214,9 @@
     ];
 
     /* =====================================================================
-       3. ТЕКСТЫ ВКЛАДКИ «ИНФО» (редактируйте любые заголовки и абзацы)
+       3. ТЕКСТЫ ВКЛАДКИ «ИНФО»
        ===================================================================== */
-    const INFO_BLOCKS = [
+    let INFO_BLOCKS = [
       {
         icon: '✧',
         title: 'Как оформить заказ',
@@ -1245,15 +1239,10 @@
       }
     ];
 
-    /* =====================================================================
-       4. КАТЕГОРИИ КАТАЛОГА
-       ===================================================================== */
-    const CATEGORIES = ['Все', 'Одежда', 'Брелоки', 'Стикеры', 'Открытки', 'Ручная работа'];
+    let CATEGORIES = ['Все', 'Одежда', 'Брелоки', 'Стикеры', 'Открытки', 'Ручная работа'];
 
-    /* =====================================================================
-       5. ТОВАРЫ (меняйте названия, цены, описания и ссылки на фото здесь)
-       ===================================================================== */
-    const PRODUCTS = [
+    /* Стартовые товары (показываются мгновенно до загрузки из Google Таблицы) */
+    let PRODUCTS = [
       {
         id: 'tshirt-orbita',
         title: 'Футболка «Орбита»',
@@ -1346,7 +1335,7 @@
     ];
 
     /* =====================================================================
-       ЛОГИКА ПРИЛОЖЕНИЯ (дальше можно ничего не менять)
+       ЛОГИКА ПРИЛОЖЕНИЯ
        ===================================================================== */
     document.addEventListener('DOMContentLoaded', () => {
       let tg = null;
@@ -1383,6 +1372,57 @@
         try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
       }
 
+      function applyRemoteData(data) {
+        if (!data) return;
+        if (Array.isArray(data.products) && data.products.length > 0) {
+          PRODUCTS = data.products;
+          const cats = ['Все'];
+          const defaults = ['Одежда', 'Брелоки', 'Стикеры', 'Открытки', 'Ручная работа'];
+          defaults.forEach(c => {
+            if (PRODUCTS.some(p => p.category === c) && !cats.includes(c)) cats.push(c);
+          });
+          PRODUCTS.forEach(p => {
+            if (p.category && !cats.includes(p.category)) cats.push(p.category);
+          });
+          CATEGORIES = cats;
+        }
+        const s = data.settings || {};
+        if (s.shopTitle) {
+          CONFIG.SHOP_TITLE = s.shopTitle;
+          document.title = s.shopTitle + ' — авторский мерч';
+        }
+        if (s.shopSubtitle !== undefined && s.shopSubtitle !== '') CONFIG.SHOP_SUBTITLE = s.shopSubtitle;
+        if (s.bannerUrl !== undefined) CONFIG.BANNER_IMAGE_URL = s.bannerUrl;
+        if (s.emptyCartUrl !== undefined) CONFIG.EMPTY_CART_IMAGE_URL = s.emptyCartUrl;
+        if (s.emptyCartTitle) CONFIG.EMPTY_CART_TITLE = s.emptyCartTitle;
+        if (s.emptyCartText) CONFIG.EMPTY_CART_TEXT = s.emptyCartText;
+
+        if (s.deliveryYandex !== undefined && s.deliveryYandex !== '') {
+          const yp = Number(s.deliveryYandex);
+          if (!isNaN(yp) && DELIVERY_OPTIONS[0]) {
+            DELIVERY_OPTIONS[0].price = yp;
+            DELIVERY_OPTIONS[0].priceText = yp + ' ₽';
+          }
+        }
+        if (s.deliveryOzon !== undefined && s.deliveryOzon !== '') {
+          const op = Number(s.deliveryOzon);
+          if (!isNaN(op) && DELIVERY_OPTIONS[1]) {
+            DELIVERY_OPTIONS[1].price = op;
+            DELIVERY_OPTIONS[1].priceText = op + ' ₽';
+          }
+        }
+        if (s.infoBlocksJson) {
+          try {
+            const parsed = JSON.parse(s.infoBlocksJson);
+            if (Array.isArray(parsed) && parsed.length) INFO_BLOCKS = parsed;
+          } catch (e) {}
+        }
+      }
+
+      // 1) Мгновенно подставляем кэш из прошлой загрузки, если он есть
+      const cachedRemote = loadJSON('sm_live_catalog_v1', null);
+      if (cachedRemote) applyRemoteData(cachedRemote);
+
       function getMinimalIcon(category) {
         if (category === 'Одежда') {
           return `<svg class="thumb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>`;
@@ -1412,12 +1452,12 @@
         requestedKeys: loadJSON('sm_req_v5', []),
         detailProduct: null,
         detailColorIdx: 0,
-        detailSizeIdx: 1,
+        detailSizeIdx: 0,
         detailQty: 1,
         reprintTarget: null
       };
 
-      const fmtPrice = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+      const fmtPrice = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
 
       function getSelectedDelivery() {
         return DELIVERY_OPTIONS.find(d => d.id === state.deliveryId) || DELIVERY_OPTIONS[0];
@@ -1435,13 +1475,12 @@
       function renderHero() {
         const wrap = document.getElementById('hero-wrap');
         if (CONFIG.BANNER_IMAGE_URL && CONFIG.BANNER_IMAGE_URL.trim()) {
-          wrap.innerHTML = `<img src="${CONFIG.BANNER_IMAGE_URL}" alt="Синий Марс" class="hero-img" />`;
+          wrap.innerHTML = `<img src="${CONFIG.BANNER_IMAGE_URL}" alt="${CONFIG.SHOP_TITLE}" class="hero-img" referrerpolicy="no-referrer" />`;
         } else {
           wrap.innerHTML = `
             <div class="hero-placeholder">
-              <div class="hero-title">Синий Марс</div>
-              <div class="hero-subtitle">авторский мерч и прикольные штучки</div>
-              <div class="hero-hint">Обложка: впишите banner.png в CONFIG</div>
+              <div class="hero-title">${CONFIG.SHOP_TITLE}</div>
+              <div class="hero-subtitle">${CONFIG.SHOP_SUBTITLE}</div>
             </div>`;
         }
       }
@@ -1450,7 +1489,7 @@
       function renderInfo() {
         document.getElementById('info-blocks-container').innerHTML = INFO_BLOCKS.map(b => `
           <div class="info-card">
-            <h3><span>${b.icon}</span><span>${b.title}</span></h3>
+            <h3><span>${b.icon || '✧'}</span><span>${b.title}</span></h3>
             <p>${b.text}</p>
           </div>
         `).join('');
@@ -1462,20 +1501,21 @@
         const isSold = !p.inStock;
         const reqCount = state.demandCounts[p.id] ?? p.reprintCount ?? 0;
         const isRequested = state.requestedKeys.includes(p.id);
+        const badgeKey = String(p.badge || '').toLowerCase();
 
         return `
           <article class="product-card" data-open-product="${p.id}">
             <div class="product-thumb ${isSold ? 'sold-out' : ''}">
-              ${p.badge === 'new' ? `<span class="stamp-badge thumb-badge">new</span>` : ''}
-              ${p.badge === 'хит' ? `<span class="stamp-badge thumb-badge">хит</span>` : ''}
-              ${p.badge === 'sold' ? `<span class="stamp-badge stamp-muted thumb-badge">нет в наличии</span>` : ''}
+              ${badgeKey === 'new' ? `<span class="stamp-badge thumb-badge">new</span>` : ''}
+              ${badgeKey === 'хит' ? `<span class="stamp-badge thumb-badge">хит</span>` : ''}
+              ${(badgeKey === 'sold' || isSold) ? `<span class="stamp-badge stamp-muted thumb-badge">нет в наличии</span>` : ''}
               <button class="fav-btn ${isFav ? 'active' : ''}" data-fav="${p.id}" aria-label="В избранное">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
               </button>
-              ${p.image ? `<img src="${p.image}" alt="${p.title}" />` : getMinimalIcon(p.category)}
+              ${p.image ? `<img src="${p.image}" alt="${p.title}" referrerpolicy="no-referrer" />` : getMinimalIcon(p.category)}
             </div>
             <div class="product-title">${p.title}</div>
-            <div class="product-sub">${p.shortDesc}</div>
+            <div class="product-sub">${p.shortDesc || ''}</div>
             ${isSold ? `<div class="demand-pill">✦ Хотят: ${reqCount}</div>` : ''}
             <div class="product-price">${fmtPrice(p.price)}</div>
             ${isSold
@@ -1486,6 +1526,7 @@
       }
 
       function renderCatalog() {
+        if (!CATEGORIES.includes(state.category)) state.category = 'Все';
         document.getElementById('categories-row').innerHTML = CATEGORIES.map(c => `
           <button class="cat-pill ${state.category === c ? 'active' : ''}" data-cat="${c}">${c}</button>
         `).join('');
@@ -1499,7 +1540,7 @@
       function renderSearch() {
         const q = state.search.trim().toLowerCase();
         const list = q
-          ? PRODUCTS.filter(p => (p.title + ' ' + p.shortDesc + ' ' + p.category + ' ' + p.description).toLowerCase().includes(q))
+          ? PRODUCTS.filter(p => (p.title + ' ' + (p.shortDesc || '') + ' ' + (p.category || '') + ' ' + (p.description || '')).toLowerCase().includes(q))
           : PRODUCTS;
         const grid = document.getElementById('search-grid');
         grid.innerHTML = list.length
@@ -1577,7 +1618,7 @@
             key,
             id: product.id,
             title: product.title,
-            variant: variant || product.shortDesc,
+            variant: variant || product.shortDesc || 'Стандарт',
             price: product.price,
             qty
           });
@@ -1606,7 +1647,7 @@
         const container = document.getElementById('cart-content');
         if (!state.cart.length) {
           const emptyVisual = CONFIG.EMPTY_CART_IMAGE_URL && CONFIG.EMPTY_CART_IMAGE_URL.trim()
-            ? `<img src="${CONFIG.EMPTY_CART_IMAGE_URL}" alt="Корзина пуста" class="empty-cart-img" />`
+            ? `<img src="${CONFIG.EMPTY_CART_IMAGE_URL}" alt="Корзина пуста" class="empty-cart-img" referrerpolicy="no-referrer" />`
             : `<div class="empty-bag-circle">
                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
                </div>`;
@@ -1629,7 +1670,7 @@
           ${state.cart.map(item => {
             const p = PRODUCTS.find(x => x.id === item.id);
             const preview = p && p.image
-              ? `<img src="${p.image}" alt="${item.title}" />`
+              ? `<img src="${p.image}" alt="${item.title}" referrerpolicy="no-referrer" />`
               : getMinimalIcon(p ? p.category : 'Стикеры');
             return `
               <div class="cart-item">
@@ -1683,7 +1724,7 @@
         state.prevTab = state.tab;
         state.detailProduct = p;
         state.detailColorIdx = 0;
-        state.detailSizeIdx = 1;
+        state.detailSizeIdx = Array.isArray(p.sizes) && p.sizes.length > 1 ? 1 : 0;
         state.detailQty = 1;
 
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -1710,16 +1751,16 @@
         detailFavBtn.classList.toggle('active', isFav);
         detailFavBtn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>`;
 
-        const hasColors = Array.isArray(p.colors);
-        const hasSizes = Array.isArray(p.sizes);
-        const selColor = hasColors ? p.colors[state.detailColorIdx] : null;
-        const selSize = hasSizes ? p.sizes[state.detailSizeIdx] : null;
+        const hasColors = Array.isArray(p.colors) && p.colors.length > 0;
+        const hasSizes = Array.isArray(p.sizes) && p.sizes.length > 0;
+        const selColor = hasColors ? (p.colors[state.detailColorIdx] || p.colors[0]) : null;
+        const selSize = hasSizes ? (p.sizes[state.detailSizeIdx] || p.sizes[0]) : null;
         const isSizeOut = Boolean(selSize && !selSize.inStock);
         const isOut = !p.inStock || isSizeOut;
 
         document.getElementById('detail-body').innerHTML = `
           <div class="detail-photo">
-            ${p.image ? `<img src="${p.image}" alt="${p.title}" />` : getMinimalIcon(p.category)}
+            ${p.image ? `<img src="${p.image}" alt="${p.title}" referrerpolicy="no-referrer" />` : getMinimalIcon(p.category)}
           </div>
           <h2 style="font-size:22px;font-weight:800;margin-bottom:4px;">${p.title}</h2>
           <div style="font-size:20px;font-weight:800;color:var(--accent);margin-bottom:14px;">${fmtPrice(p.price)}</div>
@@ -1748,7 +1789,7 @@
 
           <div class="info-card" style="margin-top:8px;">
             <h3>Описание</h3>
-            <p>${p.description}</p>
+            <p>${p.description || ''}</p>
             ${Array.isArray(p.specs) && p.specs.length ? `
               <ul class="specs-list">
                 ${p.specs.map(sp => `<li>✦ ${sp}</li>`).join('')}
@@ -1806,6 +1847,7 @@
         const anonymous = tgVal.length === 0;
         const payload = {
           type: 'reprint',
+          product: state.reprintTarget.item,
           item: state.reprintTarget.item,
           variant: state.reprintTarget.variant,
           tg: anonymous ? 'Анонимно' : tgVal,
@@ -1979,7 +2021,7 @@
         if (addBtn) {
           const p = PRODUCTS.find(x => x.id === addBtn.dataset.quickAdd);
           if (!p) return;
-          if (p.colors || p.sizes) openProductDetail(p.id);
+          if ((p.colors && p.colors.length) || (p.sizes && p.sizes.length)) openProductDetail(p.id);
           else addToCart(p, p.shortDesc, 1);
           return;
         }
@@ -1997,15 +2039,15 @@
         if (e.target.closest('#detail-qty-dec')) { if (state.detailQty > 1) { state.detailQty -= 1; renderProductDetail(); } return; }
         if (e.target.closest('#detail-reprint-btn')) {
           const p = state.detailProduct;
-          const sz = p && p.sizes ? p.sizes[state.detailSizeIdx].name : '';
+          const sz = p && p.sizes && p.sizes[state.detailSizeIdx] ? p.sizes[state.detailSizeIdx].name : '';
           openReprintModal(p.id, sz);
           return;
         }
         if (e.target.closest('#detail-add-btn')) {
           const p = state.detailProduct;
           const parts = [];
-          if (p.colors) parts.push(p.colors[state.detailColorIdx].name);
-          if (p.sizes) parts.push(p.sizes[state.detailSizeIdx].name);
+          if (p.colors && p.colors[state.detailColorIdx]) parts.push(p.colors[state.detailColorIdx].name);
+          if (p.sizes && p.sizes[state.detailSizeIdx]) parts.push(p.sizes[state.detailSizeIdx].name);
           addToCart(p, parts.join(' · ') || p.shortDesc, state.detailQty);
           closeProductDetail();
           return;
@@ -2051,12 +2093,31 @@
         if (e.target.closest('#open-checkout-btn')) { openCheckoutModal(); return; }
       });
 
+      /* === ФОНОВАЯ ПОДГРУЗКА СВЕЖЕГО КАТАЛОГА ИЗ GOOGLE ТАБЛИЦЫ === */
+      async function loadLiveCatalog() {
+        try {
+          const res = await fetch(CONFIG.SCRIPT_URL + '?public=1');
+          const json = await res.json();
+          if (json && json.ok) {
+            saveJSON('sm_live_catalog_v1', { products: json.products || [], settings: json.settings || {} });
+            applyRemoteData(json);
+            renderHero();
+            renderInfo();
+            if (state.tab === 'catalog') renderCatalog();
+            if (state.tab === 'search') renderSearch();
+            if (state.tab === 'favorites') renderFavorites();
+            if (state.tab === 'cart') renderCart();
+          }
+        } catch (e) {}
+      }
+
       /* === СТАРТ === */
       renderHero();
       renderCatalog();
       renderInfo();
       updateFavBadge();
       updateCartBadge();
+      loadLiveCatalog();
     });
   </script>
 </body>
