@@ -141,7 +141,11 @@
       border-radius: var(--radius-card); padding: 14px;
       box-shadow: var(--shadow-soft); margin-bottom: 12px;
     }
-    .section-title { font-size: 16px; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+    .section-title { font-size: 16px; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .size-hint {
+      font-size: 11.5px; font-weight: 700; color: var(--accent); background: var(--accent-light);
+      padding: 6px 10px; border-radius: 10px; margin-bottom: 9px; line-height: 1.35;
+    }
 
     .primary-btn {
       width: 100%; height: 44px; border-radius: var(--radius-pill);
@@ -208,7 +212,7 @@
       border-radius: 14px; padding: 3px; margin-bottom: 12px; gap: 3px;
     }
     .seg-control.two-cols { grid-template-columns: repeat(2, 1fr); }
-    .seg-btn { height: 34px; border-radius: 11px; font-size: 12px; font-weight: 800; color: var(--text-muted); padding: 0 4px; white-space: nowrap; }
+    .seg-btn { height: 36px; border-radius: 11px; font-size: 12.5px; font-weight: 800; color: var(--text-muted); padding: 0 6px; white-space: nowrap; }
     .seg-btn.active { background: var(--accent); color: #FFFFFF; }
 
     .mini-stepper {
@@ -275,13 +279,19 @@
     }
     .cat-prod-top { display: flex; gap: 10px; align-items: center; }
     .cat-prod-thumb {
+      position: relative;
       width: 58px; height: 58px; border-radius: 13px; background: var(--accent-light);
       border: 1px solid var(--border-card); overflow: hidden; flex-shrink: 0;
       display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 20px; font-weight: 800;
     }
     .cat-prod-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .thumb-count-badge {
+      position: absolute; bottom: 2px; right: 2px;
+      padding: 1px 5px; border-radius: 7px;
+      background: rgba(28, 49, 74, 0.72); color: #FFFFFF;
+      font-size: 9.5px; font-weight: 800; line-height: 1.2;
+    }
 
-    /* Мини-точки HEX-цветов на карточке в админке */
     .mini-dots-row { display: flex; align-items: center; gap: 5px; margin-top: 5px; flex-wrap: wrap; }
     .mini-color-dot {
       position: relative; width: 14px; height: 14px; border-radius: 50%;
@@ -316,12 +326,35 @@
       background: var(--accent-light); border-color: #C7DEFA; color: var(--accent);
     }
 
-    /* Блок склада и HEX-цветов в редакторе товара */
     .sub-box {
       background: #F7FAFD; border: 1px solid var(--border-card);
       border-radius: 14px; padding: 11px; margin-bottom: 12px;
     }
-    .sub-box-title { font-size: 12.5px; font-weight: 800; color: var(--text-main); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+    .sub-box-title { font-size: 12.5px; font-weight: 800; color: var(--text-main); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+
+    /* Галерея фото в редакторе товара */
+    .pm-gallery-strip {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 9px; scrollbar-width: thin;
+    }
+    .pm-gal-item {
+      position: relative; width: 84px; flex-shrink: 0;
+      background: #FFFFFF; border: 1px solid var(--border-card); border-radius: 12px; padding: 4px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .pm-gal-img {
+      width: 100%; aspect-ratio: 1/1; border-radius: 8px; object-fit: cover; display: block; background: var(--bg-soft);
+    }
+    .pm-gal-cover {
+      position: absolute; top: 7px; left: 7px;
+      padding: 1px 5px; border-radius: 6px; background: var(--accent); color: #FFFFFF;
+      font-size: 9px; font-weight: 800;
+    }
+    .pm-gal-actions { display: flex; justify-content: space-between; gap: 2px; }
+    .pm-gal-btn {
+      flex: 1; height: 22px; border-radius: 6px; background: var(--bg-soft); color: var(--text-main);
+      font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    }
+    .pm-gal-btn.del { background: var(--danger-bg); color: var(--danger); }
 
     .color-edit-row {
       display: flex; align-items: center; gap: 6px; margin-bottom: 7px;
@@ -346,15 +379,13 @@
       height: 28px; padding: 0 8px; border-radius: 99px; font-size: 11px; font-weight: 800; flex-shrink: 0;
       background: var(--success-bg); color: var(--success);
     }
-    .color-stock-btn.out {
-      background: var(--danger-bg); color: var(--danger);
-    }
+    .color-stock-btn.out { background: var(--danger-bg); color: var(--danger); }
     .color-del-btn {
       width: 26px; height: 26px; border-radius: 50%; background: var(--bg-soft); color: var(--text-muted);
       font-size: 15px; font-weight: 800; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
     }
 
-    /* Блок загрузки фото */
+    /* Блоки загрузки картинок и PNG-иконок */
     .photo-upload-box {
       display: flex; align-items: center; gap: 12px;
       background: var(--bg-soft); border: 1.5px dashed #B8D2F5;
@@ -364,14 +395,27 @@
       width: 68px; height: 68px; border-radius: 12px; background: #FFFFFF;
       border: 1px solid var(--border-card); overflow: hidden; flex-shrink: 0;
       display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 11px; font-weight: 800; text-align: center;
+      padding: 4px;
     }
-    .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-preview img { width: 100%; height: 100%; object-fit: contain; }
     .banner-preview {
-      width: 100%; height: 104px; border-radius: 13px; background: #FFFFFF;
+      width: 100%; aspect-ratio: 2 / 1; max-height: 140px; border-radius: 13px; background: #FFFFFF;
       border: 1px solid var(--border-card); overflow: hidden;
-      display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 12px; font-weight: 700; margin-bottom: 8px;
+      display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 12px; font-weight: 700; margin-bottom: 8px; text-align: center; padding: 8px;
     }
     .banner-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+    .nav-icon-slot {
+      display: flex; align-items: center; gap: 9px;
+      background: var(--bg-paper); border: 1px solid var(--border-card);
+      border-radius: 12px; padding: 7px 9px; margin-bottom: 7px;
+    }
+    .nav-icon-thumb {
+      width: 36px; height: 36px; border-radius: 9px; background: #FFFFFF;
+      border: 1px solid var(--border-card); display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; overflow: hidden; font-size: 11px; color: var(--text-muted); font-weight: 800;
+    }
+    .nav-icon-thumb img { width: 24px; height: 24px; object-fit: contain; }
 
     /* === СПРОС === */
     .kpi-3-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
@@ -484,7 +528,21 @@
       background: var(--accent-light); overflow: hidden; display: flex; align-items: center; justify-content: center;
       margin-bottom: 8px; color: var(--accent); font-size: 26px; font-weight: 800;
     }
-    .pv-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .pv-thumb > img { width: 100%; height: 100%; object-fit: cover; }
+    .pv-carousel {
+      display: flex; width: 100%; height: 100%; overflow-x: auto;
+      scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none;
+    }
+    .pv-carousel::-webkit-scrollbar { display: none; }
+    .pv-slide { flex: 0 0 100%; width: 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+    .pv-slide img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+    .pv-dots {
+      position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 4px; padding: 3px 6px; border-radius: 99px;
+      background: rgba(28, 49, 74, 0.4); pointer-events: none; z-index: 3;
+    }
+    .pv-dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); transition: all 0.15s; }
+    .pv-dot.active { width: 11px; border-radius: 99px; background: #FFFFFF; }
     .pv-stock-pill {
       display: inline-flex; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px;
       width: fit-content; margin-bottom: 5px; background: var(--accent-light); color: var(--accent);
@@ -553,11 +611,11 @@
       <div id="orders-container"></div>
     </section>
 
-    <!-- ================= 2. КАТАЛОГ ================= -->
+    <!-- ================= 2. КАТАЛОГ + ДИЗАЙН И ТЕКСТЫ ================= -->
     <section id="tab-catalog" class="tab-screen">
       <div class="seg-control two-cols">
-        <button class="seg-btn active" data-cat-subtab="products">Товары</button>
-        <button class="seg-btn" data-cat-subtab="texts">Тексты и обложка</button>
+        <button class="seg-btn active" data-cat-subtab="products">📦 Товары</button>
+        <button class="seg-btn" data-cat-subtab="texts">🎨 Дизайн и тексты</button>
       </div>
 
       <div id="catalog-sub-products">
@@ -567,12 +625,14 @@
       </div>
 
       <div id="catalog-sub-texts" style="display:none;">
+        <!-- 1. Баннер-обложка -->
         <div class="card">
-          <div class="section-title">Шапка и обложка магазина</div>
+          <div class="section-title">Первый баннер-обложка и шапка</div>
+          <div class="size-hint">📐 Размер баннера: <strong>1200 × 600 px</strong> (соотношение 2:1, PNG или JPG; мини-версия — 800 × 400 px).</div>
           <div class="banner-preview" id="set-banner-preview">Обложка не загружена (покажется заголовок)</div>
           <div style="display:flex;gap:8px;margin-bottom:10px;">
             <label class="secondary-btn" style="flex:1;cursor:pointer;">
-              📷 Загрузить обложку
+              📷 Загрузить баннер
               <input type="file" id="set-banner-file" accept="image/*" style="display:none;" />
             </label>
             <button class="secondary-btn" id="set-banner-clear" style="background:var(--danger-bg);color:var(--danger);">Убрать</button>
@@ -583,14 +643,44 @@
             <input type="text" id="set-shop-title" class="form-input" placeholder="Синий Марс" />
           </div>
           <div class="field-group" style="margin-bottom:0;">
-            <label class="field-label">Подзаголовок (если нет обложки)</label>
+            <label class="field-label">Подзаголовок (если нет баннера)</label>
             <input type="text" id="set-shop-sub" class="form-input" placeholder="авторский мерч и прикольные штучки" />
           </div>
         </div>
 
+        <!-- 2. Карточка «Заказ оформлен!» -->
         <div class="card">
-          <div class="section-title">Цены доставки</div>
-          <div class="grid-2">
+          <div class="section-title">Карточка «Заказ оформлен!»</div>
+          <div class="size-hint">✨ Можно загрузить свою PNG-иконку/иллюстрацию с прозрачным фоном (реком. <strong>300 × 300 px</strong>).</div>
+          <div class="photo-upload-box">
+            <div class="photo-preview" id="set-success-preview">✧</div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
+              <label class="secondary-btn" style="cursor:pointer;">
+                📷 Загрузить PNG
+                <input type="file" id="set-success-file" accept="image/*" style="display:none;" />
+              </label>
+              <button class="secondary-btn" id="set-success-clear" style="height:28px;font-size:11.5px;background:var(--danger-bg);color:var(--danger);">Вернуть ✧</button>
+            </div>
+          </div>
+          <input type="hidden" id="set-success-url" />
+          <div class="field-group">
+            <label class="field-label">Заголовок карточки</label>
+            <input type="text" id="set-success-title" class="form-input" placeholder="Заказ оформлен! ✧" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Текст после оформления заказа</label>
+            <textarea id="set-success-text" class="form-textarea" style="min-height:68px;" placeholder="Спасибо за заказ в «Синем Марсе»!"></textarea>
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label class="field-label">Текст на кнопке</label>
+            <input type="text" id="set-success-btn" class="form-input" placeholder="Вернуться в каталог" />
+          </div>
+        </div>
+
+        <!-- 3. Доставка и окно оформления -->
+        <div class="card">
+          <div class="section-title">Доставка и форма заказа</div>
+          <div class="grid-2" style="margin-bottom:10px;">
             <div class="field-group" style="margin-bottom:0;">
               <label class="field-label">Яндекс (₽)</label>
               <input type="number" id="set-del-yandex" class="form-input" placeholder="300" />
@@ -600,15 +690,25 @@
               <input type="number" id="set-del-ozon" class="form-input" placeholder="250" />
             </div>
           </div>
+          <div class="field-group">
+            <label class="field-label">Подпись самовывоза в чеке</label>
+            <input type="text" id="set-del-pickup" class="form-input" placeholder="по договорённости" />
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label class="field-label">Подсказка в окне оформления заказа (необязательно)</label>
+            <textarea id="set-checkout-note" class="form-textarea" style="min-height:56px;" placeholder="Например: Оплата переводом после подтверждения заказа в боте"></textarea>
+          </div>
         </div>
 
+        <!-- 4. Пустая корзина (PNG + тексты) -->
         <div class="card">
-          <div class="section-title">Пустая корзина</div>
+          <div class="section-title">Пустая корзина (своя PNG)</div>
+          <div class="size-hint">🖼 Реком. PNG с прозрачным фоном до <strong>400 × 400 px</strong>.</div>
           <div class="photo-upload-box">
             <div class="photo-preview" id="set-empty-preview">Нет фото</div>
             <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
               <label class="secondary-btn" style="cursor:pointer;">
-                📷 Загрузить картинку
+                📷 Загрузить PNG
                 <input type="file" id="set-empty-file" accept="image/*" style="display:none;" />
               </label>
               <button class="secondary-btn" id="set-empty-clear" style="height:28px;font-size:11.5px;background:var(--danger-bg);color:var(--danger);">Убрать картинку</button>
@@ -625,12 +725,47 @@
           </div>
         </div>
 
+        <!-- 5. Пустое избранное (PNG + тексты) -->
         <div class="card">
-          <div class="section-title">Тексты вкладки «О магазине»</div>
+          <div class="section-title">Пустое избранное (своя PNG)</div>
+          <div class="photo-upload-box">
+            <div class="photo-preview" id="set-empty-fav-preview">Нет фото</div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
+              <label class="secondary-btn" style="cursor:pointer;">
+                📷 Загрузить PNG
+                <input type="file" id="set-empty-fav-file" accept="image/*" style="display:none;" />
+              </label>
+              <button class="secondary-btn" id="set-empty-fav-clear" style="height:28px;font-size:11.5px;background:var(--danger-bg);color:var(--danger);">Убрать картинку</button>
+            </div>
+          </div>
+          <input type="hidden" id="set-empty-fav-url" />
+          <div class="field-group">
+            <label class="field-label">Заголовок пустого избранного</label>
+            <input type="text" id="set-empty-fav-title" class="form-input" placeholder="В избранном пока пусто" />
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label class="field-label">Текст пустого избранного</label>
+            <textarea id="set-empty-fav-text" class="form-textarea" style="min-height:56px;"></textarea>
+          </div>
+        </div>
+
+        <!-- 6. Свои PNG-иконки для нижнего меню витрины -->
+        <div class="card">
+          <div class="section-title">PNG-иконки нижнего меню витрины</div>
+          <div class="size-hint">🎨 Квадратные PNG с прозрачным фоном <strong>128 × 128 px</strong> (если не загружать — останутся стандартные).</div>
+          <div id="set-nav-icons-wrap"></div>
+        </div>
+
+        <!-- 7. Вкладка «О магазине» (Инфо) -->
+        <div class="card">
+          <div class="section-title">
+            <span>Вкладка «О магазине» (Инфо)</span>
+            <button type="button" class="secondary-btn" id="add-info-block-btn" style="height:28px;font-size:11.5px;">+ Блок</button>
+          </div>
           <div id="set-info-blocks-wrap"></div>
         </div>
 
-        <button class="primary-btn" id="save-settings-btn">Сохранить настройки сайта</button>
+        <button class="primary-btn" id="save-settings-btn">Сохранить дизайн и тексты</button>
       </div>
     </section>
 
@@ -749,17 +884,22 @@
 
       <input type="hidden" id="pm-id" />
 
-      <div class="photo-upload-box">
-        <div class="photo-preview" id="pm-photo-preview">Нет фото</div>
-        <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
-          <label class="secondary-btn" style="cursor:pointer;">
-            📷 Выбрать фото с телефона
-            <input type="file" id="pm-photo-file" accept="image/*" style="display:none;" />
+      <!-- Мульти-галерея фото товара -->
+      <div class="sub-box">
+        <div class="sub-box-title">
+          <span>🖼 Фотографии товара (листаются свайпом)</span>
+          <span style="font-size:11px;color:var(--text-muted);" id="pm-photos-count">0 фото</span>
+        </div>
+        <div class="pm-gallery-strip" id="pm-gallery-strip"></div>
+        <div style="display:flex;gap:6px;margin-bottom:7px;">
+          <label class="secondary-btn" style="flex:1;cursor:pointer;height:36px;">
+            📷 Добавить фото с телефона
+            <input type="file" id="pm-photo-file" accept="image/*" multiple style="display:none;" />
           </label>
-          <div style="display:flex;gap:6px;">
-            <input type="text" id="pm-image-url" class="form-input" style="height:32px;font-size:12px;" placeholder="Или ссылка на фото..." />
-            <button type="button" id="pm-clear-photo" class="secondary-btn" style="height:32px;padding:0 9px;background:var(--danger-bg);color:var(--danger);">×</button>
-          </div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="pm-add-url-input" class="form-input" style="height:34px;font-size:12.5px;" placeholder="Или вставьте ссылку на фото..." />
+          <button type="button" id="pm-add-url-btn" class="secondary-btn" style="height:34px;padding:0 12px;">+ URL</button>
         </div>
       </div>
 
@@ -804,7 +944,7 @@
       <!-- Склад и остаток -->
       <div class="sub-box">
         <div class="sub-box-title"><span>📦 Склад и остаток (учитывается в Печати)</span></div>
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:9px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
           <div style="flex:1;">
             <label class="field-label">Остаток на складе (шт.)</label>
             <input type="number" id="pm-stock-qty" class="form-input" style="height:38px;" placeholder="0" min="0" />
@@ -874,7 +1014,7 @@
           <button class="secondary-btn" id="pv-back-or-close" style="height:32px;padding:0 11px;font-size:12px;">✕ Закрыть</button>
           <span style="font-size:13px;font-weight:800;color:var(--text-main);" id="pv-topbar-title">Витрина · предпросмотр</span>
         </div>
-        <a href="https://sonas-do.github.io/blue-mars/?v=3" target="_blank" class="secondary-btn" style="height:32px;padding:0 10px;font-size:11.5px;text-decoration:none;">Сайт ↗</a>
+        <a href="https://sonas-do.github.io/blue-mars/?v=4" target="_blank" class="secondary-btn" style="height:32px;padding:0 10px;font-size:11.5px;text-decoration:none;">Сайт ↗</a>
       </div>
       <div id="preview-body" style="padding:14px 16px;"></div>
     </div>
@@ -897,6 +1037,14 @@
       { icon: '📦', title: 'Доставка', text: '• Яндекс Доставка — 300 ₽ (до выбранного ПВЗ)\n• Ozon — 250 ₽ (до выбранного ПВЗ)\n• Самовывоз — бесплатно, по договорённости (детали согласуем после оформления).' },
       { icon: '💳', title: 'Оплата и сроки отправки', text: 'После оформления заказа подтверждение и детали оплаты придут прямо в этого бота. Отправляем посылки в течение 2–4 рабочих дней, трек-номер также придёт в чат.' },
       { icon: '✦', title: 'Заявки на допечатку', text: 'Если нужного брелока или размера нет в наличии, нажмите «Хочу допечатку ✦» — заявку можно оставить анонимно. Мы следим за спросом и запускаем печать самых популярных позиций.' }
+    ];
+
+    const NAV_ICON_SLOTS = [
+      { key: 'navIconCatalog', label: 'Каталог' },
+      { key: 'navIconSearch', label: 'Поиск' },
+      { key: 'navIconFav', label: 'Избранное' },
+      { key: 'navIconCart', label: 'Корзина' },
+      { key: 'navIconInfo', label: 'Инфо' }
     ];
 
     const DELIVERY_RATES = {
@@ -947,6 +1095,13 @@
       try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
     }
 
+    function getProductImages(p) {
+      if (!p) return [];
+      if (Array.isArray(p.images) && p.images.length) return p.images.filter(Boolean);
+      if (p.image && String(p.image).trim()) return [String(p.image).trim()];
+      return [];
+    }
+
     const state = {
       tab: 'orders',
       catalogSubTab: 'products',
@@ -961,6 +1116,8 @@
       demand: [],
       products: [],
       settings: {},
+      infoBlocksDraft: [],
+      navIconsDraft: {},
       stock: loadJSON('sm_adm3_stock', {}),
       tracks: loadJSON('sm_adm3_tracks', {}),
       printRuns: loadJSON('sm_adm3_runs', {}),
@@ -968,8 +1125,8 @@
       pmInStock: true,
       pmShowStock: false,
       pmColors: [],
-      // Предпросмотр витрины
-      pvMode: 'grid', // 'grid' | 'detail'
+      pmImages: [],
+      pvMode: 'grid',
       pvProduct: null,
       pvColorIdx: 0,
       pvSizeIdx: 0,
@@ -1058,9 +1215,10 @@
       });
     }
 
-    /* === СЖАТИЕ И ЗАГРУЗКА ФОТО НА GOOGLE ДИСК === */
-    function compressImageFile(file, maxSize = 1100, quality = 0.82) {
+    /* === СЖАТИЕ И ЗАГРУЗКА ФОТО И PNG-ИКОНОК НА GOOGLE ДИСК (СОХРАНЯЕТ ПРОЗРАЧНОСТЬ PNG!) === */
+    function compressImageFile(file, maxSize = 1100, quality = 0.84, forcePng = false) {
       return new Promise((resolve, reject) => {
+        const isPng = forcePng || file.type === 'image/png' || /\.png$/i.test(file.name || '');
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('Не удалось прочитать файл'));
         reader.onload = (ev) => {
@@ -1077,8 +1235,13 @@
             canvas.width = w;
             canvas.height = h;
             const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, w, h);
             ctx.drawImage(img, 0, 0, w, h);
-            resolve({ base64: canvas.toDataURL('image/jpeg', quality), mimeType: 'image/jpeg' });
+            if (isPng) {
+              resolve({ base64: canvas.toDataURL('image/png'), mimeType: 'image/png', ext: 'png' });
+            } else {
+              resolve({ base64: canvas.toDataURL('image/jpeg', quality), mimeType: 'image/jpeg', ext: 'jpg' });
+            }
           };
           img.src = ev.target.result;
         };
@@ -1101,10 +1264,10 @@
       }
     }
 
-    async function uploadFileToDrive(file, prefix = 'photo') {
-      showToast('Загружаю фото на Google Диск...');
-      const { base64, mimeType } = await compressImageFile(file);
-      const safeName = `${prefix}_${Date.now()}.jpg`;
+    async function uploadFileToDrive(file, prefix = 'photo', maxSize = 1100, forcePng = false) {
+      showToast('Загружаю на Google Диск...');
+      const { base64, mimeType, ext } = await compressImageFile(file, maxSize, 0.84, forcePng);
+      const safeName = `${prefix}_${Date.now()}.${ext}`;
       const json = await postAction({ action: 'uploadImage', base64, mimeType, fileName: safeName });
       if (!json || !json.ok || !json.url) {
         throw new Error(json && json.error ? json.error : 'Ошибка загрузки на Диск');
@@ -1127,7 +1290,6 @@
           return;
         }
 
-        // 1. Заказы
         const rawOrders = stripHeader(json.orders || []);
         state.orders = rawOrders.map((r) => {
           const c = r.cells;
@@ -1154,7 +1316,6 @@
           };
         }).reverse();
 
-        // 2. Спрос
         const rawDemand = stripHeader(json.demand || []);
         const dMap = new Map();
         rawDemand.forEach(r => {
@@ -1179,7 +1340,6 @@
         });
         state.demand = Array.from(dMap.values());
 
-        // 3. Склад (fallback)
         const rawStock = stripHeader(json.stock || []);
         rawStock.forEach(r => {
           const c = r.cells;
@@ -1189,7 +1349,6 @@
           }
         });
 
-        // 4. Промокоды
         const rawPromos = stripHeader(json.promos || []);
         state.promos = rawPromos.map(r => {
           const c = r.cells;
@@ -1205,7 +1364,6 @@
           };
         }).reverse();
 
-        // 5. Товары и настройки сайта
         if (Array.isArray(json.products)) state.products = json.products;
         if (json.settings && typeof json.settings === 'object') {
           state.settings = json.settings;
@@ -1368,7 +1526,7 @@
     }
 
     /* =====================================================================
-       2. КАТАЛОГ (ТОВАРЫ, СКЛАД, HEX-ЦВЕТА И ТЕКСТЫ)
+       2. КАТАЛОГ (ТОВАРЫ + ДИЗАЙН И ТЕКСТЫ)
        ===================================================================== */
     const PROD_CATS = ['Все', 'Одежда', 'Брелоки', 'Стикеры', 'Открытки', 'Ручная работа'];
 
@@ -1406,12 +1564,14 @@
 
         const hasColors = Array.isArray(p.colors) && p.colors.length > 0;
         const stockQty = Math.max(0, Number(p.stockQty) || 0);
+        const imgs = getProductImages(p);
 
         return `
           <div class="cat-prod-card">
             <div class="cat-prod-top">
               <div class="cat-prod-thumb">
-                ${p.image ? `<img src="${p.image}" alt="${p.title}" referrerpolicy="no-referrer" />` : '✧'}
+                ${imgs[0] ? `<img src="${imgs[0]}" alt="${p.title}" referrerpolicy="no-referrer" />` : '✧'}
+                ${imgs.length > 1 ? `<span class="thumb-count-badge">📷 ${imgs.length}</span>` : ''}
               </div>
               <div style="flex:1;min-width:0;">
                 <div style="font-size:14.5px;font-weight:800;line-height:1.25;margin-bottom:4px;">${p.title}</div>
@@ -1460,8 +1620,46 @@
       }).join('');
     }
 
+    function renderInfoBlocksEditor() {
+      const wrap = document.getElementById('set-info-blocks-wrap');
+      if (!state.infoBlocksDraft.length) {
+        wrap.innerHTML = `<div style="font-size:12.5px;color:var(--text-muted);font-weight:700;padding:4px 0;">Блоков пока нет — нажмите «+ Блок».</div>`;
+        return;
+      }
+      wrap.innerHTML = state.infoBlocksDraft.map((b, idx) => `
+        <div class="sub-box" style="margin-bottom:9px;">
+          <div style="display:flex;gap:6px;margin-bottom:6px;align-items:center;">
+            <input type="text" class="form-input" data-info-icon="${idx}" value="${String(b.icon || '✧').replace(/"/g, '&quot;')}" style="width:46px;height:36px;text-align:center;padding:0;" />
+            <input type="text" class="form-input" data-info-title="${idx}" value="${String(b.title || '').replace(/"/g, '&quot;')}" style="flex:1;height:36px;font-size:13.5px;font-weight:800;" placeholder="Заголовок блока" />
+            <button type="button" class="color-del-btn" data-del-info-block="${idx}" title="Удалить блок">×</button>
+          </div>
+          <textarea class="form-textarea" data-info-text="${idx}" style="min-height:66px;font-size:13.5px;" placeholder="Текст блока...">${b.text || ''}</textarea>
+        </div>
+      `).join('');
+    }
+
+    function renderNavIconsEditor() {
+      const wrap = document.getElementById('set-nav-icons-wrap');
+      wrap.innerHTML = NAV_ICON_SLOTS.map(slot => {
+        const url = state.navIconsDraft[slot.key] || '';
+        return `
+          <div class="nav-icon-slot">
+            <div class="nav-icon-thumb">
+              ${url ? `<img src="${url}" alt="${slot.label}" referrerpolicy="no-referrer" />` : 'SVG'}
+            </div>
+            <div style="flex:1;font-size:13px;font-weight:800;">${slot.label}</div>
+            <label class="secondary-btn" style="height:30px;padding:0 10px;font-size:11.5px;cursor:pointer;">
+              📷 PNG
+              <input type="file" data-nav-icon-file="${slot.key}" accept="image/*" style="display:none;" />
+            </label>
+            ${url ? `<button type="button" class="color-del-btn" data-nav-icon-clear="${slot.key}" title="Сбросить">×</button>` : ''}
+          </div>`;
+      }).join('');
+    }
+
     function renderCatalogSettings() {
       const s = state.settings || {};
+
       const bannerUrl = s.bannerUrl || '';
       document.getElementById('set-banner-url').value = bannerUrl;
       document.getElementById('set-banner-preview').innerHTML = bannerUrl
@@ -1470,8 +1668,20 @@
 
       document.getElementById('set-shop-title').value = s.shopTitle || 'Синий Марс';
       document.getElementById('set-shop-sub').value = s.shopSubtitle || 'авторский мерч и прикольные штучки';
+
+      const sucUrl = s.successIconUrl || '';
+      document.getElementById('set-success-url').value = sucUrl;
+      document.getElementById('set-success-preview').innerHTML = sucUrl
+        ? `<img src="${sucUrl}" alt="Готово" referrerpolicy="no-referrer" />`
+        : '<span style="font-size:26px;color:var(--accent);">✧</span>';
+      document.getElementById('set-success-title').value = s.successTitle || 'Заказ оформлен! ✧';
+      document.getElementById('set-success-text').value = s.successText || 'Спасибо за заказ в «Синем Марсе»! Заявка уже записана, скоро бот пришлёт подтверждение и детали оплаты.';
+      document.getElementById('set-success-btn').value = s.successBtnText || 'Вернуться в каталог';
+
       document.getElementById('set-del-yandex').value = s.deliveryYandex !== undefined && s.deliveryYandex !== '' ? s.deliveryYandex : '300';
       document.getElementById('set-del-ozon').value = s.deliveryOzon !== undefined && s.deliveryOzon !== '' ? s.deliveryOzon : '250';
+      document.getElementById('set-del-pickup').value = s.deliveryPickupText || 'по договорённости';
+      document.getElementById('set-checkout-note').value = s.checkoutNote || '';
 
       const emptyUrl = s.emptyCartUrl || '';
       document.getElementById('set-empty-url').value = emptyUrl;
@@ -1481,25 +1691,50 @@
       document.getElementById('set-empty-title').value = s.emptyCartTitle || 'Корзина пока пустая';
       document.getElementById('set-empty-text').value = s.emptyCartText || 'Самое время выбрать футболку, открытки, стикерпак или что-то из ручной работы.';
 
-      let blocks = DEFAULT_INFO_BLOCKS;
+      const favUrl = s.emptyFavUrl || '';
+      document.getElementById('set-empty-fav-url').value = favUrl;
+      document.getElementById('set-empty-fav-preview').innerHTML = favUrl
+        ? `<img src="${favUrl}" alt="Пустое избранное" referrerpolicy="no-referrer" />`
+        : 'Нет фото';
+      document.getElementById('set-empty-fav-title').value = s.emptyFavTitle || 'В избранном пока пусто';
+      document.getElementById('set-empty-fav-text').value = s.emptyFavText || 'Нажимайте на сердечко у понравившихся вещей, чтобы не потерять их.';
+
+      state.navIconsDraft = {};
+      NAV_ICON_SLOTS.forEach(sl => { state.navIconsDraft[sl.key] = s[sl.key] || ''; });
+      renderNavIconsEditor();
+
+      let blocks = DEFAULT_INFO_BLOCKS.map(b => ({ ...b }));
       if (s.infoBlocksJson) {
         try {
           const parsed = JSON.parse(s.infoBlocksJson);
           if (Array.isArray(parsed) && parsed.length) blocks = parsed;
         } catch (e) {}
       }
+      state.infoBlocksDraft = blocks;
+      renderInfoBlocksEditor();
+    }
 
-      document.getElementById('set-info-blocks-wrap').innerHTML = blocks.map((b, idx) => `
-        <div class="field-group">
-          <label class="field-label">${b.icon || '✧'} ${b.title}</label>
-          <input type="text" class="form-input" data-info-title="${idx}" value="${String(b.title || '').replace(/"/g, '&quot;')}" style="margin-bottom:5px;height:36px;font-size:13.5px;font-weight:800;" />
-          <textarea class="form-textarea" data-info-text="${idx}" style="min-height:66px;font-size:13.5px;">${b.text || ''}</textarea>
-          <input type="hidden" data-info-icon="${idx}" value="${b.icon || '✧'}" />
+    /* === МУЛЬТИ-ГАЛЕРЕЯ ФОТО И HEX-ЦВЕТА В РЕДАКТОРЕ ТОВАРА === */
+    function renderPmGallery() {
+      const strip = document.getElementById('pm-gallery-strip');
+      document.getElementById('pm-photos-count').textContent = `${state.pmImages.length} фото`;
+      if (!state.pmImages.length) {
+        strip.innerHTML = `<div style="font-size:12px;color:var(--text-muted);font-weight:600;padding:4px 2px;">Фото не добавлены — загрузите 1 или несколько картинок с телефона (они будут листаться свайпом).</div>`;
+        return;
+      }
+      strip.innerHTML = state.pmImages.map((url, idx) => `
+        <div class="pm-gal-item">
+          ${idx === 0 ? `<span class="pm-gal-cover">Главная</span>` : ''}
+          <img src="${url}" class="pm-gal-img" alt="Фото ${idx + 1}" referrerpolicy="no-referrer" />
+          <div class="pm-gal-actions">
+            <button type="button" class="pm-gal-btn" data-gal-left="${idx}" ${idx === 0 ? 'disabled style="opacity:0.35;"' : ''}>←</button>
+            <button type="button" class="pm-gal-btn" data-gal-right="${idx}" ${idx === state.pmImages.length - 1 ? 'disabled style="opacity:0.35;"' : ''}>→</button>
+            <button type="button" class="pm-gal-btn del" data-gal-del="${idx}">×</button>
+          </div>
         </div>
       `).join('');
     }
 
-    /* === РЕДАКТОР HEX-ЦВЕТОВ В МОДАЛКЕ ТОВАРА === */
     function renderPmColors() {
       const wrap = document.getElementById('pm-colors-list');
       if (!state.pmColors.length) {
@@ -1519,13 +1754,6 @@
       `).join('');
     }
 
-    function updatePmPhotoPreview(url) {
-      document.getElementById('pm-image-url').value = url || '';
-      document.getElementById('pm-photo-preview').innerHTML = url
-        ? `<img src="${url}" alt="Фото" referrerpolicy="no-referrer" />`
-        : 'Нет фото';
-    }
-
     function openProductModal(prod = null) {
       document.getElementById('pm-heading').textContent = prod ? 'Редактировать товар' : 'Новый товар';
       document.getElementById('pm-id').value = prod ? prod.id : '';
@@ -1541,6 +1769,10 @@
       state.pmShowStock = prod ? Boolean(prod.showStock) : true;
       document.getElementById('pm-showstock-switch').classList.toggle('on', state.pmShowStock);
 
+      state.pmImages = prod ? getProductImages(prod).slice() : [];
+      document.getElementById('pm-add-url-input').value = '';
+      renderPmGallery();
+
       state.pmColors = prod && Array.isArray(prod.colors)
         ? prod.colors.map(c => ({ name: c.name || 'Цвет', hex: c.hex || '#CBE2FA', inStock: c.inStock !== false }))
         : [];
@@ -1555,7 +1787,6 @@
         : '';
       document.getElementById('pm-sizes').value = sizesStr;
 
-      updatePmPhotoPreview(prod ? prod.image : '');
       document.getElementById('pm-delete-btn').style.display = prod ? 'inline-flex' : 'none';
       document.getElementById('product-modal').classList.add('open');
       haptic('light');
@@ -1580,6 +1811,7 @@
           inStock: c.inStock !== false
         }))
         .filter(c => c.name);
+      const imgs = state.pmImages.filter(Boolean);
 
       return {
         id: existingId || ('item-' + Date.now()),
@@ -1593,7 +1825,8 @@
         shortDesc: document.getElementById('pm-short').value.trim(),
         description: document.getElementById('pm-desc').value.trim(),
         specs: document.getElementById('pm-specs').value.split('\n').map(s => s.trim()).filter(Boolean),
-        image: document.getElementById('pm-image-url').value.trim(),
+        image: imgs[0] || '',
+        images: imgs,
         sizes: parseSizesInput(document.getElementById('pm-sizes').value),
         colors: cleanColors,
         reprintCount: oldProd ? (oldProd.reprintCount || 0) : 0
@@ -1601,8 +1834,33 @@
     }
 
     /* =====================================================================
-       ПРЕДПРОСМОТР «ВИТРИНА 👁» (СЕТКА + ОТКРЫТАЯ КАРТОЧКА ТОВАРА)
+       ПРЕДПРОСМОТР «ВИТРИНА 👁» (СО СВАЙПОМ ФОТО В СЕТКЕ И В КАРТОЧКЕ)
        ===================================================================== */
+    let pvSwipeTs = 0;
+    let pvStartX = 0;
+    document.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches.length === 1) pvStartX = e.touches[0].clientX;
+    }, { passive: true });
+    document.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches.length === 1 && Math.abs(e.touches[0].clientX - pvStartX) > 10 && e.target.closest('.pv-carousel')) {
+        pvSwipeTs = Date.now();
+      }
+    }, { passive: true });
+
+    function bindPreviewCarousels(root) {
+      root.querySelectorAll('.pv-carousel').forEach(car => {
+        const dotsWrap = car.parentElement ? car.parentElement.querySelector('.pv-dots') : null;
+        const counter = car.parentElement ? car.parentElement.querySelector('.pv-counter') : null;
+        const total = car.querySelectorAll('.pv-slide').length;
+        car.addEventListener('scroll', () => {
+          const w = car.clientWidth || 1;
+          const idx = Math.round(car.scrollLeft / w);
+          if (dotsWrap) dotsWrap.querySelectorAll('.pv-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+          if (counter) counter.textContent = `${idx + 1} / ${total}`;
+        }, { passive: true });
+      });
+    }
+
     function openStorefrontPreview(product = null, fromEditor = false) {
       state.pvFromEditor = fromEditor;
       if (product) {
@@ -1652,9 +1910,22 @@
         if (isColorOut) outReasons.push(`цвета «${selColor.name}»`);
         if (isSizeOut) outReasons.push(`размера ${selSize.name}`);
 
+        const imgs = getProductImages(p);
+        let photoHtml = '✧';
+        if (imgs.length > 1) {
+          photoHtml = `
+            <div class="pv-carousel">
+              ${imgs.map(src => `<div class="pv-slide"><img src="${src}" alt="${p.title}" referrerpolicy="no-referrer" /></div>`).join('')}
+            </div>
+            <span class="pv-counter" style="position:absolute;top:9px;right:9px;padding:2px 8px;border-radius:99px;background:rgba(28,49,74,0.55);color:#fff;font-size:11px;font-weight:800;">1 / ${imgs.length}</span>
+            <div class="pv-dots">${imgs.map((_, i) => `<span class="pv-dot ${i === 0 ? 'active' : ''}"></span>`).join('')}</div>`;
+        } else if (imgs.length === 1) {
+          photoHtml = `<img src="${imgs[0]}" alt="${p.title}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;" />`;
+        }
+
         body.innerHTML = `
-          <div style="width:100%;aspect-ratio:4/3;border-radius:18px;background:var(--accent-light);border:1px solid #DCE8F5;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:13px;font-size:38px;color:var(--accent);">
-            ${p.image ? `<img src="${p.image}" alt="${p.title}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;" />` : '✧'}
+          <div style="position:relative;width:100%;aspect-ratio:4/3;border-radius:18px;background:var(--accent-light);border:1px solid #DCE8F5;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:13px;font-size:38px;color:var(--accent);">
+            ${photoHtml}
           </div>
           <h2 style="font-size:21px;font-weight:800;margin-bottom:4px;">${p.title}</h2>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
@@ -1698,15 +1969,15 @@
             ${isOut ? 'Запросить допечатку ✦' : `Добавить в корзину · ${fmtPrice(p.price)}`}
           </button>
         `;
+        bindPreviewCarousels(body);
         return;
       }
 
-      // Режим сетки каталога
       topBtn.textContent = '✕ Закрыть';
       topTitle.textContent = 'Витрина · предпросмотр';
       const s = state.settings || {};
       const heroHtml = s.bannerUrl
-        ? `<img src="${s.bannerUrl}" alt="Обложка" referrerpolicy="no-referrer" style="width:100%;max-height:190px;object-fit:cover;border-radius:18px;border:1px solid #DCE8F5;margin-bottom:14px;display:block;" />`
+        ? `<img src="${s.bannerUrl}" alt="Обложка" referrerpolicy="no-referrer" style="width:100%;aspect-ratio:2/1;max-height:190px;object-fit:cover;border-radius:18px;border:1px solid #DCE8F5;margin-bottom:14px;display:block;" />`
         : `<div style="background:var(--accent-light);border:1.5px dashed #B3D0F5;border-radius:18px;padding:20px 14px;text-align:center;margin-bottom:14px;">
              <div style="font-size:23px;font-weight:800;">${s.shopTitle || 'Синий Марс'}</div>
              <div style="font-size:13px;font-weight:600;color:var(--text-muted);margin-top:3px;">${s.shopSubtitle || 'авторский мерч и прикольные штучки'}</div>
@@ -1714,16 +1985,23 @@
 
       body.innerHTML = `
         ${heroHtml}
-        <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:10px;">Нажмите на любую карточку, чтобы открыть её глазами покупателя:</div>
+        <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:10px;">Фото листаются прямо в сетке; нажмите на карточку, чтобы открыть её:</div>
         <div class="pv-grid">
           ${state.products.map(p => {
             const isSold = !p.inStock;
             const hasColors = Array.isArray(p.colors) && p.colors.length > 0;
+            const imgs = getProductImages(p);
+            let media = '✧';
+            if (imgs.length > 1) {
+              media = `
+                <div class="pv-carousel">${imgs.map(src => `<div class="pv-slide"><img src="${src}" alt="${p.title}" referrerpolicy="no-referrer" /></div>`).join('')}</div>
+                <div class="pv-dots">${imgs.map((_, i) => `<span class="pv-dot ${i === 0 ? 'active' : ''}"></span>`).join('')}</div>`;
+            } else if (imgs.length === 1) {
+              media = `<img src="${imgs[0]}" alt="${p.title}" referrerpolicy="no-referrer" />`;
+            }
             return `
               <div class="pv-card" data-pv-open="${p.id}">
-                <div class="pv-thumb" style="${isSold ? 'opacity:0.78;' : ''}">
-                  ${p.image ? `<img src="${p.image}" alt="${p.title}" referrerpolicy="no-referrer" />` : '✧'}
-                </div>
+                <div class="pv-thumb" style="${isSold ? 'opacity:0.78;' : ''}">${media}</div>
                 <div style="font-size:13.5px;font-weight:800;line-height:1.25;margin-bottom:3px;">${p.title}</div>
                 <div style="font-size:11.5px;color:var(--text-muted);font-weight:600;margin-bottom:5px;">${p.shortDesc || ''}</div>
                 ${hasColors ? `
@@ -1737,6 +2015,7 @@
               </div>`;
           }).join('')}
         </div>`;
+      bindPreviewCarousels(body);
     }
 
     /* =====================================================================
@@ -1789,7 +2068,7 @@
     }
 
     /* =====================================================================
-       4. ТИПОГРАФИЯ (СИНХРОНИЗИРОВАНА СО СКЛАДОМ КАТАЛОГА)
+       4. ТИПОГРАФИЯ
        ===================================================================== */
     function renderPrintTab() {
       const rows = getPrintQueue();
@@ -1958,36 +2237,46 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
-    /* === ЗАГРУЗКА ФАЙЛОВ ФОТО === */
+    /* === ЗАГРУЗКА ФАЙЛОВ ФОТО И PNG === */
     document.getElementById('pm-photo-file').addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
       try {
-        const url = await uploadFileToDrive(file, 'item');
-        updatePmPhotoPreview(url);
+        for (let i = 0; i < files.length; i++) {
+          showToast(`Загружаю фото ${i + 1} из ${files.length}...`);
+          const url = await uploadFileToDrive(files[i], 'item', 1100, false);
+          state.pmImages.push(url);
+          renderPmGallery();
+        }
         haptic('success');
-        showToast('Фото загружено на Google Диск ✧');
+        showToast(files.length > 1 ? `Загружено фото: ${files.length} ✧` : 'Фото добавлено ✧');
       } catch (err) {
         showToast('Ошибка загрузки: ' + err.message);
       } finally { e.target.value = ''; }
-    });
-
-    document.getElementById('pm-image-url').addEventListener('input', (e) => {
-      const url = e.target.value.trim();
-      document.getElementById('pm-photo-preview').innerHTML = url
-        ? `<img src="${url}" alt="Фото" referrerpolicy="no-referrer" />`
-        : 'Нет фото';
     });
 
     document.getElementById('set-banner-file').addEventListener('change', async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       try {
-        const url = await uploadFileToDrive(file, 'banner');
+        const url = await uploadFileToDrive(file, 'banner', 1400, false);
         document.getElementById('set-banner-url').value = url;
         document.getElementById('set-banner-preview').innerHTML = `<img src="${url}" alt="Обложка" referrerpolicy="no-referrer" />`;
         haptic('success');
-        showToast('Обложка загружена! Нажмите «Сохранить»');
+        showToast('Баннер загружен! Нажмите «Сохранить»');
+      } catch (err) { showToast('Ошибка загрузки: ' + err.message); }
+      finally { e.target.value = ''; }
+    });
+
+    document.getElementById('set-success-file').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const url = await uploadFileToDrive(file, 'order_success', 600, true);
+        document.getElementById('set-success-url').value = url;
+        document.getElementById('set-success-preview').innerHTML = `<img src="${url}" alt="Готово" referrerpolicy="no-referrer" />`;
+        haptic('success');
+        showToast('PNG загружена! Нажмите «Сохранить»');
       } catch (err) { showToast('Ошибка загрузки: ' + err.message); }
       finally { e.target.value = ''; }
     });
@@ -1996,16 +2285,58 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       try {
-        const url = await uploadFileToDrive(file, 'empty_cart');
+        const url = await uploadFileToDrive(file, 'empty_cart', 600, true);
         document.getElementById('set-empty-url').value = url;
         document.getElementById('set-empty-preview').innerHTML = `<img src="${url}" alt="Корзина" referrerpolicy="no-referrer" />`;
         haptic('success');
-        showToast('Картинка загружена! Нажмите «Сохранить»');
+        showToast('PNG загружена! Нажмите «Сохранить»');
       } catch (err) { showToast('Ошибка загрузки: ' + err.message); }
       finally { e.target.value = ''; }
     });
 
-    /* === ВВОД В ПОЛЯХ HEX-ЦВЕТОВ === */
+    document.getElementById('set-empty-fav-file').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const url = await uploadFileToDrive(file, 'empty_fav', 600, true);
+        document.getElementById('set-empty-fav-url').value = url;
+        document.getElementById('set-empty-fav-preview').innerHTML = `<img src="${url}" alt="Избранное" referrerpolicy="no-referrer" />`;
+        haptic('success');
+        showToast('PNG загружена! Нажмите «Сохранить»');
+      } catch (err) { showToast('Ошибка загрузки: ' + err.message); }
+      finally { e.target.value = ''; }
+    });
+
+    document.addEventListener('change', async (e) => {
+      const navFile = e.target.closest('[data-nav-icon-file]');
+      if (navFile) {
+        const file = navFile.files && navFile.files[0];
+        if (!file) return;
+        const key = navFile.dataset.navIconFile;
+        try {
+          const url = await uploadFileToDrive(file, key, 256, true);
+          state.navIconsDraft[key] = url;
+          renderNavIconsEditor();
+          haptic('success');
+          showToast('PNG-иконка загружена! Нажмите «Сохранить»');
+        } catch (err) { showToast('Ошибка загрузки: ' + err.message); }
+        finally { navFile.value = ''; }
+        return;
+      }
+
+      const sel = e.target.closest('[data-change-status]');
+      if (sel) {
+        const id = Number(sel.dataset.changeStatus);
+        const ord = state.orders.find(o => o.id === id);
+        if (ord) {
+          ord.status = sel.value; renderAll(); haptic('success');
+          await postAction({ action: 'updateStatus', row: ord.row, status: ord.status });
+          showToast(`Заказ #${id}: ${ord.status}`);
+        }
+      }
+    });
+
+    /* === ВВОД В ПОЛЯХ HEX-ЦВЕТОВ И БЛОКОВ ИНФО === */
     document.addEventListener('input', (e) => {
       const pick = e.target.closest('[data-color-pick]');
       if (pick) {
@@ -2035,7 +2366,15 @@
       if (nameIn) {
         const idx = Number(nameIn.dataset.colorName);
         if (state.pmColors[idx]) state.pmColors[idx].name = nameIn.value;
+        return;
       }
+
+      const iIcon = e.target.closest('[data-info-icon]');
+      if (iIcon) { const i = Number(iIcon.dataset.infoIcon); if (state.infoBlocksDraft[i]) state.infoBlocksDraft[i].icon = iIcon.value; return; }
+      const iTitle = e.target.closest('[data-info-title]');
+      if (iTitle) { const i = Number(iTitle.dataset.infoTitle); if (state.infoBlocksDraft[i]) state.infoBlocksDraft[i].title = iTitle.value; return; }
+      const iText = e.target.closest('[data-info-text]');
+      if (iText) { const i = Number(iText.dataset.infoText); if (state.infoBlocksDraft[i]) state.infoBlocksDraft[i].text = iText.value; }
     });
 
     /* === ДЕЛЕГИРОВАНИЕ КЛИКОВ === */
@@ -2073,6 +2412,7 @@
 
       const pvOpenCard = e.target.closest('[data-pv-open]');
       if (pvOpenCard) {
+        if (Date.now() - pvSwipeTs < 260) return;
         const prod = state.products.find(x => String(x.id) === String(pvOpenCard.dataset.pvOpen));
         if (prod) openStorefrontPreview(prod, false);
         return;
@@ -2103,7 +2443,46 @@
         return;
       }
 
-      if (e.target.closest('#pm-clear-photo')) { updatePmPhotoPreview(''); return; }
+      /* Галерея фото в редакторе товара */
+      if (e.target.closest('#pm-add-url-btn')) {
+        const inp = document.getElementById('pm-add-url-input');
+        const url = inp.value.trim();
+        if (!url) { showToast('Вставьте ссылку на картинку'); return; }
+        state.pmImages.push(url);
+        inp.value = '';
+        renderPmGallery();
+        haptic('light');
+        return;
+      }
+      const gLeft = e.target.closest('[data-gal-left]');
+      if (gLeft) {
+        const idx = Number(gLeft.dataset.galLeft);
+        if (idx > 0) {
+          const tmp = state.pmImages[idx - 1];
+          state.pmImages[idx - 1] = state.pmImages[idx];
+          state.pmImages[idx] = tmp;
+          renderPmGallery();
+        }
+        return;
+      }
+      const gRight = e.target.closest('[data-gal-right]');
+      if (gRight) {
+        const idx = Number(gRight.dataset.galRight);
+        if (idx < state.pmImages.length - 1) {
+          const tmp = state.pmImages[idx + 1];
+          state.pmImages[idx + 1] = state.pmImages[idx];
+          state.pmImages[idx] = tmp;
+          renderPmGallery();
+        }
+        return;
+      }
+      const gDel = e.target.closest('[data-gal-del]');
+      if (gDel) {
+        const idx = Number(gDel.dataset.galDel);
+        state.pmImages.splice(idx, 1);
+        renderPmGallery();
+        return;
+      }
 
       if (e.target.closest('#pm-instock-switch')) {
         state.pmInStock = !state.pmInStock;
@@ -2220,7 +2599,7 @@
         return;
       }
 
-      /* Быстрый степпер склада на карточке товара в каталоге */
+      /* Быстрый степпер склада на карточке товара */
       const psInc = e.target.closest('[data-prod-stock-inc]');
       if (psInc) {
         const id = psInc.dataset.prodStockInc;
@@ -2244,7 +2623,7 @@
         return;
       }
 
-      /* Быстрый переключатель видимости остатка покупателю */
+      /* Видимость остатка покупателю */
       const showStBtn = e.target.closest('[data-toggle-show-stock]');
       if (showStBtn) {
         const id = showStBtn.dataset.toggleShowStock;
@@ -2258,10 +2637,15 @@
         return;
       }
 
-      /* Очистить картинки в настройках */
+      /* Очистить картинки и блоки в «Дизайн и тексты» */
       if (e.target.closest('#set-banner-clear')) {
         document.getElementById('set-banner-url').value = '';
         document.getElementById('set-banner-preview').textContent = 'Обложка не загружена (покажется заголовок)';
+        return;
+      }
+      if (e.target.closest('#set-success-clear')) {
+        document.getElementById('set-success-url').value = '';
+        document.getElementById('set-success-preview').innerHTML = '<span style="font-size:26px;color:var(--accent);">✧</span>';
         return;
       }
       if (e.target.closest('#set-empty-clear')) {
@@ -2269,31 +2653,59 @@
         document.getElementById('set-empty-preview').textContent = 'Нет фото';
         return;
       }
+      if (e.target.closest('#set-empty-fav-clear')) {
+        document.getElementById('set-empty-fav-url').value = '';
+        document.getElementById('set-empty-fav-preview').textContent = 'Нет фото';
+        return;
+      }
+      const navClear = e.target.closest('[data-nav-icon-clear]');
+      if (navClear) {
+        state.navIconsDraft[navClear.dataset.navIconClear] = '';
+        renderNavIconsEditor();
+        return;
+      }
+      if (e.target.closest('#add-info-block-btn')) {
+        state.infoBlocksDraft.push({ icon: '✧', title: 'Новый раздел', text: '' });
+        renderInfoBlocksEditor();
+        return;
+      }
+      const delInf = e.target.closest('[data-del-info-block]');
+      if (delInf) {
+        state.infoBlocksDraft.splice(Number(delInf.dataset.delInfoBlock), 1);
+        renderInfoBlocksEditor();
+        return;
+      }
 
-      /* Сохранить настройки сайта */
+      /* Сохранить дизайн и тексты сайта */
       if (e.target.closest('#save-settings-btn')) {
         const btn = document.getElementById('save-settings-btn');
-        const infoBlocks = [];
-        document.querySelectorAll('[data-info-title]').forEach(el => {
-          const idx = el.dataset.infoTitle;
-          const txtEl = document.querySelector(`[data-info-text="${idx}"]`);
-          const icEl = document.querySelector(`[data-info-icon="${idx}"]`);
-          infoBlocks.push({
-            icon: icEl ? icEl.value : '✧',
-            title: el.value.trim(),
-            text: txtEl ? txtEl.value.trim() : ''
-          });
-        });
+        const infoBlocks = state.infoBlocksDraft
+          .map(b => ({ icon: (b.icon || '✧').trim(), title: (b.title || '').trim(), text: (b.text || '').trim() }))
+          .filter(b => b.title || b.text);
 
         const settings = {
           shopTitle: document.getElementById('set-shop-title').value.trim() || 'Синий Марс',
           shopSubtitle: document.getElementById('set-shop-sub').value.trim(),
           bannerUrl: document.getElementById('set-banner-url').value.trim(),
+          successIconUrl: document.getElementById('set-success-url').value.trim(),
+          successTitle: document.getElementById('set-success-title').value.trim() || 'Заказ оформлен! ✧',
+          successText: document.getElementById('set-success-text').value.trim(),
+          successBtnText: document.getElementById('set-success-btn').value.trim() || 'Вернуться в каталог',
           deliveryYandex: document.getElementById('set-del-yandex').value.trim() || '300',
           deliveryOzon: document.getElementById('set-del-ozon').value.trim() || '250',
+          deliveryPickupText: document.getElementById('set-del-pickup').value.trim() || 'по договорённости',
+          checkoutNote: document.getElementById('set-checkout-note').value.trim(),
           emptyCartUrl: document.getElementById('set-empty-url').value.trim(),
           emptyCartTitle: document.getElementById('set-empty-title').value.trim(),
           emptyCartText: document.getElementById('set-empty-text').value.trim(),
+          emptyFavUrl: document.getElementById('set-empty-fav-url').value.trim(),
+          emptyFavTitle: document.getElementById('set-empty-fav-title').value.trim(),
+          emptyFavText: document.getElementById('set-empty-fav-text').value.trim(),
+          navIconCatalog: state.navIconsDraft.navIconCatalog || '',
+          navIconSearch: state.navIconsDraft.navIconSearch || '',
+          navIconFav: state.navIconsDraft.navIconFav || '',
+          navIconCart: state.navIconsDraft.navIconCart || '',
+          navIconInfo: state.navIconsDraft.navIconInfo || '',
           infoBlocksJson: JSON.stringify(infoBlocks)
         };
 
@@ -2301,14 +2713,14 @@
         btn.textContent = 'Сохраняю...';
         const res = await postAction({ action: 'saveSettings', settings });
         btn.disabled = false;
-        btn.textContent = 'Сохранить настройки сайта';
+        btn.textContent = 'Сохранить дизайн и тексты';
 
         if (res && res.ok) {
           state.settings = res.settings || settings;
           DELIVERY_RATES['Яндекс'].price = Number(settings.deliveryYandex) || 300;
           DELIVERY_RATES['Ozon'].price = Number(settings.deliveryOzon) || 250;
           haptic('success');
-          showToast('Настройки сайта сохранены ✧');
+          showToast('Дизайн и тексты сохранены ✧');
         } else {
           showToast('Ошибка сохранения настроек');
         }
@@ -2387,7 +2799,7 @@
       }
       if (e.target.closest('#copy-contacts-btn')) { copyText(state.activeContacts.join(', '), 'Ники скопированы'); return; }
 
-      /* Типография (обновляет склад каталога, если товар связан) */
+      /* Типография */
       const prInc = e.target.closest('[data-print-stock-inc]');
       if (prInc) {
         const k = prInc.dataset.printStockInc;
@@ -2488,19 +2900,6 @@
       }
       const cpP = e.target.closest('[data-copy-promo]');
       if (cpP) { copyText(cpP.dataset.copyPromo, `Промокод ${cpP.dataset.copyPromo} скопирован`); return; }
-    });
-
-    document.addEventListener('change', async (e) => {
-      const sel = e.target.closest('[data-change-status]');
-      if (sel) {
-        const id = Number(sel.dataset.changeStatus);
-        const ord = state.orders.find(o => o.id === id);
-        if (ord) {
-          ord.status = sel.value; renderAll(); haptic('success');
-          await postAction({ action: 'updateStatus', row: ord.row, status: ord.status });
-          showToast(`Заказ #${id}: ${ord.status}`);
-        }
-      }
     });
 
     syncFromSheet(true);
